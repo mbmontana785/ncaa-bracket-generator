@@ -6,7 +6,7 @@ import streamlit as st
 st.set_page_config(layout="wide")
 
 #Title
-st.title("NCAA Tournament Bracket Generator")
+st.title("March Madness Bracket Generator")
 
 #Instructions
 gender = st.radio(
