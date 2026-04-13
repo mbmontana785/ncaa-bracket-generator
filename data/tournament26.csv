@@ -1,0 +1,137 @@
+Season,Seed,TeamID,Region,Gender,TeamName
+2026,1,1181,East,M,Duke
+2026,2,1163,East,M,Connecticut
+2026,3,1277,East,M,Michigan St
+2026,4,1242,East,M,Kansas
+2026,5,1385,East,M,St John's
+2026,6,1257,East,M,Louisville
+2026,7,1417,East,M,UCLA
+2026,8,1326,East,M,Ohio St
+2026,9,1395,East,M,TCU
+2026,10,1416,East,M,UCF
+2026,11,1378,East,M,South Florida
+2026,12,1320,East,M,Northern Iowa
+2026,13,1465,East,M,Cal Baptist
+2026,14,1295,East,M,N Dakota St
+2026,15,1202,East,M,Furman
+2026,16,1373,East,M,Siena
+2026,1,1196,South,M,Florida
+2026,2,1222,South,M,Houston
+2026,3,1228,South,M,Illinois
+2026,4,1304,South,M,Nebraska
+2026,5,1435,South,M,Vanderbilt
+2026,6,1314,South,M,North Carolina
+2026,7,1388,South,M,St Mary's CA
+2026,8,1155,South,M,Clemson
+2026,9,1234,South,M,Iowa
+2026,10,1401,South,M,Texas A&M
+2026,11,1433,South,M,VCU
+2026,12,1270,South,M,McNeese St
+2026,13,1407,South,M,Troy
+2026,14,1335,South,M,Penn
+2026,15,1225,South,M,Idaho
+2026,16,1250,South,M,Lehigh
+2026,16,1341,South,M,Prairie View
+2026,1,1276,Midwest,M,Michigan
+2026,2,1235,Midwest,M,Iowa St
+2026,3,1438,Midwest,M,Virginia
+2026,4,1104,Midwest,M,Alabama
+2026,5,1403,Midwest,M,Texas Tech
+2026,6,1397,Midwest,M,Tennessee
+2026,7,1246,Midwest,M,Kentucky
+2026,8,1208,Midwest,M,Georgia
+2026,9,1387,Midwest,M,St Louis
+2026,10,1365,Midwest,M,Santa Clara
+2026,11,1275,Midwest,M,Miami OH
+2026,11,1374,Midwest,M,SMU
+2026,12,1103,Midwest,M,Akron
+2026,13,1220,Midwest,M,Hofstra
+2026,14,1460,Midwest,M,Wright St
+2026,15,1398,Midwest,M,Tennessee St
+2026,16,1224,Midwest,M,Howard
+2026,16,1420,Midwest,M,UMBC
+2026,1,1112,West,M,Arizona
+2026,2,1345,West,M,Purdue
+2026,3,1211,West,M,Gonzaga
+2026,4,1116,West,M,Arkansas
+2026,5,1458,West,M,Wisconsin
+2026,6,1140,West,M,BYU
+2026,7,1274,West,M,Miami FL
+2026,8,1437,West,M,Villanova
+2026,9,1429,West,M,Utah St
+2026,10,1281,West,M,Missouri
+2026,11,1301,West,M,NC State
+2026,11,1400,West,M,Texas
+2026,12,1219,West,M,High Point
+2026,13,1218,West,M,Hawaii
+2026,14,1244,West,M,Kennesaw
+2026,15,1474,West,M,Queens NC
+2026,16,1254,West,M,LIU Brooklyn
+2026,1,3163,Fort Worth 1,W,Connecticut
+2026,2,3435,Fort Worth 1,W,Vanderbilt
+2026,3,3326,Fort Worth 1,W,Ohio St
+2026,4,3314,Fort Worth 1,W,North Carolina
+2026,5,3268,Fort Worth 1,W,Maryland
+2026,6,3323,Fort Worth 1,W,Notre Dame
+2026,7,3228,Fort Worth 1,W,Illinois
+2026,8,3235,Fort Worth 1,W,Iowa St
+2026,9,3393,Fort Worth 1,W,Syracuse
+2026,10,3160,Fort Worth 1,W,Colorado
+2026,11,3193,Fort Worth 1,W,Fairfield
+2026,12,3293,Fort Worth 1,W,Murray St
+2026,13,3442,Fort Worth 1,W,W Illinois
+2026,14,3224,Fort Worth 1,W,Howard
+2026,15,3219,Fort Worth 1,W,High Point
+2026,16,3427,Fort Worth 1,W,UT San Antonio
+2026,1,3376,Sacramento 4,W,South Carolina
+2026,2,3234,Sacramento 4,W,Iowa
+2026,3,3395,Sacramento 4,W,TCU
+2026,4,3328,Sacramento 4,W,Oklahoma
+2026,5,3277,Sacramento 4,W,Michigan St
+2026,6,3449,Sacramento 4,W,Washington
+2026,7,3208,Sacramento 4,W,Georgia
+2026,8,3155,Sacramento 4,W,Clemson
+2026,9,3425,Sacramento 4,W,USC
+2026,10,3113,Sacramento 4,W,Arizona St
+2026,10,3438,Sacramento 4,W,Virginia
+2026,11,3355,Sacramento 4,W,S Dakota St
+2026,12,3161,Sacramento 4,W,Colorado St
+2026,13,3225,Sacramento 4,W,Idaho
+2026,14,3471,Sacramento 4,W,UC San Diego
+2026,15,3192,Sacramento 4,W,F Dickinson
+2026,16,3359,Sacramento 4,W,Samford
+2026,16,3380,Sacramento 4,W,Southern Univ
+2026,1,3400,Fort Worth 3,W,Texas
+2026,2,3276,Fort Worth 3,W,Michigan
+2026,3,3257,Fort Worth 3,W,Louisville
+2026,4,3452,Fort Worth 3,W,West Virginia
+2026,5,3246,Fort Worth 3,W,Kentucky
+2026,6,3104,Fort Worth 3,W,Alabama
+2026,7,3301,Fort Worth 3,W,NC State
+2026,8,3332,Fort Worth 3,W,Oregon
+2026,9,3439,Fort Worth 3,W,Virginia Tech
+2026,10,3397,Fort Worth 3,W,Tennessee
+2026,11,3348,Fort Worth 3,W,Rhode Island
+2026,12,3241,Fort Worth 3,W,James Madison
+2026,13,3275,Fort Worth 3,W,Miami OH
+2026,14,3436,Fort Worth 3,W,Vermont
+2026,15,3221,Fort Worth 3,W,Holy Cross
+2026,16,3283,Fort Worth 3,W,Missouri St
+2026,16,3372,Fort Worth 3,W,SF Austin
+2026,1,3417,Sacramento 2,W,UCLA
+2026,2,3261,Sacramento 2,W,LSU
+2026,3,3181,Sacramento 2,W,Duke
+2026,4,3278,Sacramento 2,W,Minnesota
+2026,5,3279,Sacramento 2,W,Mississippi
+2026,6,3124,Sacramento 2,W,Baylor
+2026,7,3403,Sacramento 2,W,Texas Tech
+2026,8,3329,Sacramento 2,W,Oklahoma St
+2026,9,3343,Sacramento 2,W,Princeton
+2026,10,3437,Sacramento 2,W,Villanova
+2026,11,3304,Sacramento 2,W,Nebraska
+2026,11,3350,Sacramento 2,W,Richmond
+2026,12,3211,Sacramento 2,W,Gonzaga
+2026,13,3453,Sacramento 2,W,WI Green Bay
+2026,14,3158,Sacramento 2,W,Col Charleston
+2026,15,3239,Sacramento 2,W,Jacksonville
+2026,16,3465,Sacramento 2,W,Cal Baptist
