@@ -1,0 +1,135 @@
+Gender,TeamName,Opp1,Opp2,Opp3,Opp4,Opp5,Opp6,Champ
+M,Duke,Siena,TCU,St John's,Connecticut,Out,Out,Out
+M,Siena,Duke,Out,Out,Out,Out,Out,Out
+M,Ohio St,TCU,Out,Out,Out,Out,Out,Out
+M,TCU,Ohio St,Duke,Out,Out,Out,Out,Out
+M,St John's,Northern Iowa,Kansas,Duke,Out,Out,Out,Out
+M,Northern Iowa,St John's,Out,Out,Out,Out,Out,Out
+M,Kansas,Cal Baptist,St John's,Out,Out,Out,Out,Out
+M,Cal Baptist,Kansas,Out,Out,Out,Out,Out,Out
+M,Louisville,South Florida,Michigan St,Out,Out,Out,Out,Out
+M,South Florida,Louisville,Out,Out,Out,Out,Out,Out
+M,Michigan St,N Dakota St,Louisville,Connecticut,Out,Out,Out,Out
+M,N Dakota St,Michigan St,Out,Out,Out,Out,Out,Out
+M,UCLA,UCF,Connecticut,Out,Out,Out,Out,Out
+M,UCF,UCLA,Out,Out,Out,Out,Out,Out
+M,Connecticut,Furman,UCLA,Michigan St,Duke,Illinois,Michigan,Out
+M,Michigan ,Howard,St Louis,Alabama,Tennessee,Arizona,Connecticut,Champ
+M,Howard,UMBC,Michigan,Out,Out,Out,Out,Out
+M,UMBC,Howard,Out,Out,Out,Out,Out,Out
+M,Georgia,St Louis,Out,Out,Out,Out,Out,Out
+M,St Louis,Georgia,Michigan,Out,Out,Out,Out,Out
+M,Texas Tech,Akron,Alabama,Out,Out,Out,Out,Out
+M,Akron,Texas Tech,Out,Out,Out,Out,Out,Out
+M,Alabama,Hofstra ,Texas Tech,Michigan,Out,Out,Out,Out
+M,Hofstra,Alabama,Out,Out,Out,Out,Out,Out
+M,Tennessee,Miami OH,Virginia,Iowa St,Michigan,Out,Out,Out
+M,Miami OH,SMU,Tennessee,Out,Out,Out,Out,Out
+M,SMU,Miami OH,Out,Out,Out,Out,Out,Out
+M,Virginia,Wright St,Tennessee,Out,Out,Out,Out,Out
+M,Wright St,Virginia,Out,Out,Out,Out,Out,Out
+M,Kentucky,Santa Clara,Iowa St,Out,Out,Out,Out,Out
+M,Santa Clara,Kentucky,Out,Out,Out,Out,Out,Out
+M,Iowa St,Tennessee St,Kentucky,Tennessee,Out,Out,Out,Out
+M,Tennessee St,Iowa St,Out,Out,Out,Out,Out,Out
+M,Florida,Prairie View,Iowa,Out,Out,Out,Out,Out
+M,Prairie View,Lehigh,Florida,Out,Out,Out,Out,Out
+M,Lehigh,Prairie View,Out,Out,Out,Out,Out,Out
+M,Clemson,Iowa,Out,Out,Out,Out,Out,Out
+M,Iowa,Clemson,Florida,Nebraska,Illinois,Out,Out,Out
+M,Vanderbilt,McNeese St,Nebraska,Out,Out,Out,Out,Out
+M,McNeese St,Vanderbilt,Out,Out,Out,Out,Out,Out
+M,Nebraska,Troy,Vanderbilt,Iowa,Out,Out,Out,Out
+M,Troy,Nebraska,Out,Out,Out,Out,Out,Out
+M,North Carolina,VCU,Out,Out,Out,Out,Out,Out
+M,VCU,North Carolina,Illinois,Out,Out,Out,Out,Out
+M,Illinois,Penn,VCU,Houston,Iowa,Connecticut,Out,Out
+M,Penn,Illinois,Out,Out,Out,Out,Out,Out
+M,St Mary's CA,Texas A&M,Out,Out,Out,Out,Out,Out
+M,Texas A&M,St Mary's CA,Houston,Out,Out,Out,Out,Out
+M,Houston,Idaho,Texas A&M,Illinois,Out,Out,Out,Out
+M,Idaho,Houston,Out,Out,Out,Out,Out,Out
+M,Arizona,LIU Brooklyn,Utah St,Arkansas,Purdue,Michigan,Out,Out
+M,LIU Brooklyn,Arizona,Out,Out,Out,Out,Out,Out
+M,Villanova,Utah St,Out,Out,Out,Out,Out,Out
+M,Utah St,Villanova,Arizona,Out,Out,Out,Out,Out
+M,Wisconsin,High Point,Out,Out,Out,Out,Out,Out
+M,High Point,Wisconsin,Arkansas,Out,Out,Out,Out,Out
+M,Arkansas ,Hawaii,High Point,Arizona,Out,Out,Out,Out
+M,Hawaii,Arkansas,Out,Out,Out,Out,Out,Out
+M,BYU,Texas,Out,Out,Out,Out,Out,Out
+M,Texas,NC State,BYU,Gonzaga,Purdue,Out,Out,Out
+M,Gonzaga,Kennesaw,Texas,Out,Out,Out,Out,Out
+M,Kennesaw,Gonzaga,Out,Out,Out,Out,Out,Out
+M,NC State,Texas,Out,Out,Out,Out,Out,Out
+M,Miami FL,Missouri,Purdue,Out,Out,Out,Out,Out
+M,Missouri,Miami FL,Out,Out,Out,Out,Out,Out
+M,Purdue,Queens NC,Miami FL,Texas,Arizona,Out,Out,Out
+W,Connecticut,UT San Antonio,Syracuse,North Carolina,Notre Dame,South Carolina,Out,Out
+W,UT San Antonio,Connecticut,Out,Out,Out,Out,Out,Out
+W,Iowa St,Syracuse,Out,Out,Out,Out,Out,Out
+W,Syracuse,Iowa St,Connecticut,Out,Out,Out,Out,Out
+W,Maryland,Murray St,North Carolina,Out,Out,Out,Out,Out
+W,Murray St,Maryland,Out,Out,Out,Out,Out,Out
+W,North Carolina,W Illinois,Maryland,Connecticut,Out,Out,Out,Out
+W,W Illinois,North Carolina,Out,Out,Out,Out,Out,Out
+W,Notre Dame,Fairfield,Ohio St,Vanderbilt,Connecticut,Out,Out,Out
+W,Fairfield,Notre Dame,Out,Out,Out,Out,Out,Out
+W,Ohio St,Howard,Notre Dame,Out,Out,Out,Out,Out
+W,Howard,Ohio St,Out,Out,Out,Out,Out,Out
+W,Illinois,Colorado,Vanderbilt,Out,Out,Out,Out,Out
+W,Colorado,Illinois,Out,Out,Out,Out,Out,Out
+W,Vanderbilt,High Point,Illinois,Notre Dame,Out,Out,Out,Out
+W,High Point,Vanderbilt,Out,Out,Out,Out,Out,Out
+W,Texas,Missouri St,Oregon,Kentucky,Michigan,UCLA,Out,Out
+W,Missouri St,SF Austin,Texas,Out,Out,Out,Out,Out
+W,SF Austin,Missouri St,Out,Out,Out,Out,Out,Out
+W,Oregon,Virginia Tech,Texas,Out,Out,Out,Out,Out
+W,Virginia Tech,Oregon,Out,Out,Out,Out,Out,Out
+W,Kentucky,James Madison,West Virginia,Texas,Out,Out,Out,Out
+W,James Madison,Kentucky,Out,Out,Out,Out,Out,Out
+W,West Virginia,Miami OH,Kentucky,Out,Out,Out,Out,Out
+W,Miami OH,West Virginia,Out,Out,Out,Out,Out,Out
+W,Alabama,Rhode Island,Louisville,Out,Out,Out,Out,Out
+W,Rhode Island,Alabama,Out,Out,Out,Out,Out,Out
+W,Louisville,Vermont,Alabama,Michigan,Out,Out,Out,Out
+W,Vermont,Louisville,Out,Out,Out,Out,Out,Out
+W,NC State,Tennessee,Michigan,Out,Out,Out,Out,Out
+W,Tennessee,NC State,Out,Out,Out,Out,Out,Out
+W,Michigan ,Holy Cross,NC State,Louisville,Texas,Out,Out,Out
+W,Holy Cross,Michigan,Out,Out,Out,Out,Out,Out
+W,UCLA,Cal Baptist,Oklahoma St,Minnesota,Duke,Texas,South Carolina,Champ
+W,Cal Baptist,UCLA,Out,Out,Out,Out,Out,Out
+W,Oklahoma St,Princeton,UCLA,Out,Out,Out,Out,Out
+W,Princeton,Oklahoma St,Out,Out,Out,Out,Out,Out
+W,Mississippi,Gonzaga,Minnesota,Out,Out,Out,Out,Out
+W,Gonzaga,Mississippi,Out,Out,Out,Out,Out,Out
+W,Minnesota,WI Green Bay,Mississippi,UCLA,Out,Out,Out,Out
+W,WI Green Bay,Minnesota,Out,Out,Out,Out,Out,Out
+W,Baylor,Nebraska,Duke,Out,Out,Out,Out,Out
+W,Nebraska,Richmond,Baylor,Out,Out,Out,Out,Out
+W,Richmond,Nebraska,Out,Out,Out,Out,Out,Out
+W,Duke ,Col Charleston,Baylor,LSU,UCLA,Out,Out,Out
+W,Col Charleston,Duke,Out,Out,Out,Out,Out,Out
+W,Texas Tech,Villanova,LSU,Out,Out,Out,Out,Out
+W,Villanova,Texas Tech,Out,Out,Out,Out,Out,Out
+W,LSU,Jacksonville,Texas Tech,Duke,Out,Out,Out,Out
+W,Jacksonville,LSU,Out,Out,Out,Out,Out,Out
+W,South Carolina,Southern Univ,USC,Oklahoma,TCU,Connecticut,UCLA,Out
+W,Southern Univ,Samford,South Carolina,Out,Out,Out,Out,Out
+W,Samford,Souther Univ,Out,Out,Out,Out,Out,Out
+W,Clemson,USC,Out,Out,Out,Out,Out,Out
+W,USC,Clemson,South Carolina,Out,Out,Out,Out,Out
+W,Michigan St,Colorado St,Oklahoma,Out,Out,Out,Out,Out
+W,Colorado St,Michigan St,Out,Out,Out,Out,Out,Out
+W,Oklahoma,Idaho,Michigan St,South Carolina,Out,Out,Out,Out
+W,Idaho,Oklahoma  ,Out,Out,Out,Out,Out,Out
+W,Washington,S Dakota St,TCU,Out,Out,Out,Out,Out
+W,S Dakota St,Washington,Out,Out,Out,Out,Out,Out
+W,TCU,UC San Diego,Washington,Virginia,South Carolina,Out,Out,Out
+W,UC San Diego,TCU,Out,Out,Out,Out,Out,Out
+W,Georgia,Virginia,Out,Out,Out,Out,Out,Out
+W,Virginia,Arizona St,Georgia,Iowa,TCU,Out,Out,Out
+W,Arizona St ,Virginia,Out,Out,Out,Out,Out,Out
+W,Iowa,F Dickinson,Virginia,Out,Out,Out,Out,Out
+W,F Dickinson,Iowa,Out,Out,Out,Out,Out,Out
