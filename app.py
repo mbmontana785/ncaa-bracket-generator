@@ -11,20 +11,23 @@ st.title("March Madness Bracket Generator")
 #Header
 st.header(":basketball: NCAA Tournament Predictions :basketball:")
 
-#Columns for each button
-col1, col2 = st.columns(2)
-
 #Button instructions
 st.write("Select your tournament")
 
+# Default value
+gender = None
+
+#Columns for each button
+col1, col2 = st.columns(2)
+
 #Instructions
 with col1:
-    if st.button("Men")
-    gender = "Men"
+    if st.button("Men"):
+        gender = "Men"
 
 with col2:
-    if st.button("Women")
-    gender = "Women"
+    if st.button("Women"):
+        gender = "Women"
     
 if gender is not None:
     st.write(f"You have selected the {gender.lower()}'s tournament")
