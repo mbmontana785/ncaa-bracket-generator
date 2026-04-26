@@ -2,6 +2,35 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+#Region order
+#The Final Four will be the winners of the first and second regions in one game and the third and fourth in the other
+
+region_order = ['East', 'South', 'Midwest', 'West', 'Fort Worth 1', 'Sacramento 4', 'Sacramento 2', 'Fort Worth 3']
+
+#The order that the seeds are arranged in a bracket
+#This idea is for winners to remain on consecutive rows in later rounds
+
+seed_bracket_order = [1, 16, 8, 9, 5, 12, 4, 13, 6, 11, 3, 14, 7, 10, 2, 15]
+
+def make_matchup_strings(df):
+    """
+    Build matchup ID strings like '2026_1275_1374' from pairs of rows.
+
+    Assumes:
+    - all rows in df have the same Season
+    - TeamID values should be paired as rows 0-1, 2-3, 4-5, etc.
+    """
+    season = str(df['Season'].mode()[0])
+
+    matchup_ids = []
+
+    for i in range(0, len(df), 2):
+        team1 = str(df.iloc[i]['TeamID'])
+        team2 = str(df.iloc[i + 1]['TeamID'])
+        matchup_ids.append(f"{season}_{team1}_{team2}")
+
+    return matchup_ids
+
 #Game simulation function
 #Simple for now. This is the first in what will be several layers of functions
 
@@ -13,6 +42,7 @@ def simulate_game(prob_lower_id_wins, rng=None):
     ----------
     prob_lower_id_wins : float
         Probability that the lower-ID team wins.
+
     rng : numpy.random.Generator or None, default None
         Random number generator. If None, a fresh generator is created.
 
@@ -21,6 +51,7 @@ def simulate_game(prob_lower_id_wins, rng=None):
     str
         'lower' if lower-ID team wins, otherwise 'higher'.
     """
+
     if rng is None:
         rng = np.random.default_rng()
 
@@ -84,67 +115,91 @@ if gender is not None:
     #Starting tourney prediction df with first column, just the team names
     tourney_preds = tourney_results[['TeamName']]
 
-    #We should probably start tournament simulation with the play-in games. 
-    #Let's start by finding the duplicate seeds by Region
-    seed_counts = tourney_teams.groupby(['Region', 'Seed']).size().reset_index(name = 'Count')
-    seed_counts = seed_counts[seed_counts['Count'] > 1][['Region', 'Seed']]
+    #Before tournament simulation, order the tourney_teams dataframe
+    tourney_teams['Region'] = pd.Categorical(tourney_teams['Region'], categories = region_order, ordered = True)
+    tourney_teams['Seed'] = pd.Categorical(tourney_teams['Seed'], categories = seed_bracket_order, ordered = True)
 
-    #Ordering by region and seed so we get play-in opponents on adjacent rows
-    play_in = pd.merge(seed_counts, tourney_teams, on = ['Region', 'Seed'], how = 'left').sort_values(by = ['Region', 'Seed', 'TeamID'])
-   
-    
-    #Adding an Opp1 column by reversing every pair of values in the TeamName column
-    play_in['Opp1'] = (
-    play_in.groupby(['Region', 'Seed'])['TeamName']
-    .transform(lambda s: s.iloc[::-1].values)
+    tourney_teams = tourney_teams.sort_values(by = ['Region', 'Seed', 'TeamID']).reset_index(drop = True)
+
+    #Filtering for same seeds in any region to create play-in games
+    seed_counts = (
+    tourney_teams
+    .groupby(['Region', 'Seed'])
+    .size()
+    .reset_index(name='Count')
 )
 
-    st.write(play_in)
+    play_in_seeds = seed_counts[seed_counts['Count'] > 1]
+    play_in_seeds = play_in_seeds.drop(columns = ['Count'])
+
+    play_in_teams = pd.merge(tourney_teams, play_in_seeds, on = ['Region', 'Seed'], how = 'right')
+
+    matchup_ids = make_matchup_strings(play_in_teams)
 
 
-    #Now we need matchup_ids so we can filter from the Submissions csv
-    matchup_ids = []
 
-    for i in range(0, len(play_in), 2):
-        season = str(play_in.iloc[i]['Season'])
-        team1 = str(play_in.iloc[i]['TeamID'])
-        team2 = str(play_in.iloc[i + 1]['TeamID'])
-        matchup_ids.append(f"{season}_{team1}_{team2}")
+    # #We should probably start tournament simulation with the play-in games. 
+    # #Let's start by finding the duplicate seeds by Region
+    # seed_counts = tourney_teams.groupby(['Region', 'Seed']).size().reset_index(name = 'Count')
+    # seed_counts = seed_counts[seed_counts['Count'] > 1][['Region', 'Seed']]
 
-    probs = subs[subs['ID'].isin(matchup_ids)]
-    st.write(probs)
-
-    #We can see for now that Miami OH (ID 1275) is playing SMU (ID 1374)
-    #The Pred column in probs is the probability of the team with the lower ID number winning
-    #So for example .4982 is the probability that Miami OH wins
-
-    #We call the function and input that probability. For now we want a truly random generation
-    #So we don't provide an rng paramater
-
-    #We'll create a button that will call the function
-    ####### If the gender variable wasn't stored in session_state, click
-    ####### the whole script would rerun and we'd lose the gender value
-    ####### And we'd be back at the point where we choose men's or women's tournament
-
-    #Now using the gender variable to decide which sample game will be predicted
-
-    if st.session_state.gender == "Men":
-
-        st.write("This button predicts Miami OH vs. SMU")
-
-        if st.button('Predict Miami OH vs. SMU'):
-            result = simulate_game(.4892)
-            if result == 'lower':
-                st.write('Miami OH wins!')
-            else:
-                st.write('SMU wins!')
+    # #Ordering by region and seed so we get play-in opponents on adjacent rows
+    # play_in = pd.merge(seed_counts, tourney_teams, on = ['Region', 'Seed'], how = 'left').sort_values(by = ['Region', 'Seed', 'TeamID'])
+   
     
-    else:
-        st.write("This button predicts Nebraska vs. Richmond")
+    # #Adding an Opp1 column by reversing every pair of values in the TeamName column
+    # play_in['Opp1'] = (
+    # play_in.groupby(['Region', 'Seed'])['TeamName']
+    # .transform(lambda s: s.iloc[::-1].values)
+# )
 
-        if st.button('Predict Nebraska vs. Richmond'):
-            result = simulate_game(.4703)
-            if result == 'lower':
-                st.write('Nebraska wins!')
-            else:
-                st.write('Richmond wins!')
+    st.write(play_in_teams)
+    st.write(matchup_ids)
+
+
+    # #Now we need matchup_ids so we can filter from the Submissions csv
+    # matchup_ids = []
+
+    # for i in range(0, len(play_in), 2):
+    #     season = str(play_in.iloc[i]['Season'])
+    #     team1 = str(play_in.iloc[i]['TeamID'])
+    #     team2 = str(play_in.iloc[i + 1]['TeamID'])
+    #     matchup_ids.append(f"{season}_{team1}_{team2}")
+
+    # probs = subs[subs['ID'].isin(matchup_ids)]
+    # st.write(probs)
+
+    # #We can see for now that Miami OH (ID 1275) is playing SMU (ID 1374)
+    # #The Pred column in probs is the probability of the team with the lower ID number winning
+    # #So for example .4982 is the probability that Miami OH wins
+
+    # #We call the function and input that probability. For now we want a truly random generation
+    # #So we don't provide an rng paramater
+
+    # #We'll create a button that will call the function
+    # ####### If the gender variable wasn't stored in session_state, click
+    # ####### the whole script would rerun and we'd lose the gender value
+    # ####### And we'd be back at the point where we choose men's or women's tournament
+
+    # #Now using the gender variable to decide which sample game will be predicted
+
+    # if st.session_state.gender == "Men":
+
+    #     st.write("This button predicts Miami OH vs. SMU")
+
+    #     if st.button('Predict Miami OH vs. SMU'):
+    #         result = simulate_game(.4892)
+    #         if result == 'lower':
+    #             st.write('Miami OH wins!')
+    #         else:
+    #             st.write('SMU wins!')
+    
+    # else:
+    #     st.write("This button predicts Nebraska vs. Richmond")
+
+    #     if st.button('Predict Nebraska vs. Richmond'):
+    #         result = simulate_game(.4703)
+    #         if result == 'lower':
+    #             st.write('Nebraska wins!')
+    #         else:
+    #             st.write('Richmond wins!')
