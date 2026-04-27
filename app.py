@@ -2,8 +2,13 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+############## CHANGE SIMULATE GAME FUNCTION TO WORK WITH MATCHUP ID STRING ####################
+
+rng = None
+
 #Region order
 #The Final Four will be the winners of the first and second regions in one game and the third and fourth in the other
+#This is the men's regions followed by the women's regions
 
 region_order = ['East', 'South', 'Midwest', 'West', 'Fort Worth 1', 'Sacramento 4', 'Sacramento 2', 'Fort Worth 3']
 
@@ -12,7 +17,7 @@ region_order = ['East', 'South', 'Midwest', 'West', 'Fort Worth 1', 'Sacramento 
 
 seed_bracket_order = [1, 16, 8, 9, 5, 12, 4, 13, 6, 11, 3, 14, 7, 10, 2, 15]
 
-def make_matchup_strings(df):
+def get_matchup_rows(df_teams, df_preds):
     """
     Build matchup ID strings like '2026_1275_1374' from pairs of rows.
 
@@ -20,21 +25,23 @@ def make_matchup_strings(df):
     - all rows in df have the same Season
     - TeamID values should be paired as rows 0-1, 2-3, 4-5, etc.
     """
-    season = str(df['Season'].mode()[0])
+    season = str(df_teams['Season'].mode()[0])
 
     matchup_ids = []
 
-    for i in range(0, len(df), 2):
-        team1 = str(df.iloc[i]['TeamID'])
-        team2 = str(df.iloc[i + 1]['TeamID'])
+    for i in range(0, len(df_teams), 2):
+        team1 = str(df_teams.iloc[i]['TeamID'])
+        team2 = str(df_teams.iloc[i + 1]['TeamID'])
         matchup_ids.append(f"{season}_{team1}_{team2}")
 
-    return matchup_ids
+    df_preds = df_preds[df_preds['ID'].isin(matchup_ids)]
+
+    return df_preds
 
 #Game simulation function
 #Simple for now. This is the first in what will be several layers of functions
 
-def simulate_game(prob_lower_id_wins, rng=None):
+def simulate_games(preds, rng=rng):
     """
     Simulate one game.
 
@@ -54,9 +61,17 @@ def simulate_game(prob_lower_id_wins, rng=None):
 
     if rng is None:
         rng = np.random.default_rng()
+    
+    losers = []
 
-    draw = rng.random()
-    return "lower" if draw < prob_lower_id_wins else "higher"
+    for idx, row in preds.iterrows():
+        draw = rng.random()
+        if draw < row['Pred']:
+            losers.append(int(row['ID'][10:14]))
+        else:
+            losers.append(int(row['ID'][5:9]))  
+    
+    return losers
 
 #Setting wide layout so title can fit on one line
 st.set_page_config(layout="wide")
@@ -134,7 +149,36 @@ if gender is not None:
 
     play_in_teams = pd.merge(tourney_teams, play_in_seeds, on = ['Region', 'Seed'], how = 'right')
 
-    matchup_ids = make_matchup_strings(play_in_teams)
+    st.write("Play-in teams")
+    st.write(play_in_teams)
+
+    matchup_rows = get_matchup_rows(play_in_teams, subs)
+
+    st.write("Tournament teams")
+    st.write(tourney_teams)
+
+    st.write("Matchup Rows")
+    st.write(matchup_rows)
+
+    losers = simulate_games(matchup_rows)
+
+    st.write(f"Losers: {losers}")
+
+    tourney_teams = tourney_teams[~tourney_teams['TeamID'].isin(losers)]
+
+    # st.write("Losers")
+    # st.write(losers)
+
+    # play_in_losers = play_in_teams[play_in_teams['TeamID'].isin(winners)]
+
+    st.write(f"Tournament teams after elimination of play-in losers")
+    st.write(tourney_teams)
+
+    matchup_rows = get_matchup_rows(tourney_teams, subs)
+
+
+
+
 
 
 
@@ -153,8 +197,13 @@ if gender is not None:
     # .transform(lambda s: s.iloc[::-1].values)
 # )
 
-    st.write(play_in_teams)
-    st.write(matchup_ids)
+    
+
+    # winners = []
+
+    # for row in matchup_rows:
+    #     winners.append(simulate_game(row['Pred']))
+
 
 
     # #Now we need matchup_ids so we can filter from the Submissions csv
