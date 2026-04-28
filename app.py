@@ -2,9 +2,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-############## CHANGE SIMULATE GAME FUNCTION TO WORK WITH MATCHUP ID STRING ####################
-
-rng = None
+rng = None #random seed generator for the game_simulation function
 
 #Region order
 #The Final Four will be the winners of the first and second regions in one game and the third and fourth in the other
@@ -13,7 +11,7 @@ rng = None
 region_order = ['East', 'South', 'Midwest', 'West', 'Fort Worth 1', 'Sacramento 4', 'Sacramento 2', 'Fort Worth 3']
 
 #The order that the seeds are arranged in a bracket
-#This idea is for winners to remain on consecutive rows in later rounds
+#The idea is for winners to remain on consecutive rows in later rounds
 
 seed_bracket_order = [1, 16, 8, 9, 5, 12, 4, 13, 6, 11, 3, 14, 7, 10, 2, 15]
 
@@ -24,6 +22,10 @@ def get_matchup_rows(df_teams, df_preds):
     Assumes:
     - all rows in df have the same Season
     - TeamID values should be paired as rows 0-1, 2-3, 4-5, etc.
+
+    Args: Takes the tournament dataframe and the submission file that contains probs for every combination of teams
+
+    Returns: Submission dataframe (matchup_id and prob) filtered for games we're predicting
     """
     season = str(df_teams['Season'].mode()[0])
 
@@ -39,7 +41,6 @@ def get_matchup_rows(df_teams, df_preds):
     return df_preds
 
 #Game simulation function
-#Simple for now. This is the first in what will be several layers of functions
 
 def simulate_games(preds, rng=rng):
     """
@@ -47,8 +48,8 @@ def simulate_games(preds, rng=rng):
 
     Parameters
     ----------
-    prob_lower_id_wins : float
-        Probability that the lower-ID team wins.
+    preds : df
+        dataframe containing matchup_ids and probabilities.
 
     rng : numpy.random.Generator or None, default None
         Random number generator. If None, a fresh generator is created.
@@ -56,22 +57,26 @@ def simulate_games(preds, rng=rng):
     Returns
     -------
     str
-        'lower' if lower-ID team wins, otherwise 'higher'.
+        list of winning team IDs
+        list of losing team IDs
     """
 
     if rng is None:
         rng = np.random.default_rng()
     
+    winners = []
     losers = []
 
     for idx, row in preds.iterrows():
         draw = rng.random()
         if draw < row['Pred']:
+            winners.append(int(row['ID'][5:9]))
             losers.append(int(row['ID'][10:14]))
         else:
+            winners.append(int(row['ID'][10:14]))
             losers.append(int(row['ID'][5:9]))  
     
-    return losers
+    return winners, losers
 
 #Setting wide layout so title can fit on one line
 st.set_page_config(layout="wide")
@@ -80,6 +85,9 @@ st.set_page_config(layout="wide")
 subs = pd.read_csv('data/Submission_5.csv')
 tourney_teams = pd.read_csv('data/tournament26.csv')
 tourney_results = pd.read_csv('data/2026_NCAA_Results.csv')
+
+#Creating dict of Team IDs and Team Names.
+team_dict = dict(zip(tourney_teams['TeamID'], tourney_teams['TeamName']))
 
 
 ############## Session state #####################
@@ -127,8 +135,9 @@ if gender is not None:
     tourney_teams = tourney_teams[tourney_teams['Gender'] == gender_code]
     tourney_results = tourney_results[tourney_results['Gender'] == gender_code]
     
-    #Starting tourney prediction df with first column, just the team names
-    tourney_preds = tourney_results[['TeamName']]
+    #Starting tourney prediction df with first column, then emptying out the rest
+    tourney_preds = tourney_results.copy()
+    tourney_preds[['Opp1', 'Opp2', 'Opp3', 'Opp4', 'Opp5', 'Opp6', 'Champ']] = np.nan
 
     #Before tournament simulation, order the tourney_teams dataframe
     tourney_teams['Region'] = pd.Categorical(tourney_teams['Region'], categories = region_order, ordered = True)
@@ -160,9 +169,14 @@ if gender is not None:
     st.write("Matchup Rows")
     st.write(matchup_rows)
 
-    losers = simulate_games(matchup_rows)
+    winners, losers = simulate_games(matchup_rows)
 
-    st.write(f"Losers: {losers}")
+    # Printing game results and updating tourney preds df
+    for i in range(len(winners)):
+        st.write(f"{team_dict[winners[i]]} def. {team_dict[losers[i]]}")
+        tourney_preds.loc['TeamName' == winners[i], 'Opp1'] = losers[i]
+        tourney_preds.loc['TeamName' == losers[i], 'Opp1'] = winners[i]
+        tourney_preds.loc['TeamName' == losers[i], 'Opp2'] = "Out"
 
     tourney_teams = tourney_teams[~tourney_teams['TeamID'].isin(losers)]
 
