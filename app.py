@@ -44,7 +44,6 @@ def get_matchup_rows(df_teams, df_preds):
 
 def simulate_games(preds, rng=rng):
     """
-    Simulate one game.
 
     Parameters
     ----------
@@ -86,8 +85,13 @@ subs = pd.read_csv('data/Submission_5.csv')
 tourney_teams = pd.read_csv('data/tournament26.csv')
 tourney_results = pd.read_csv('data/2026_NCAA_Results.csv')
 
-#Modifying tourney_results df so every team's results for the same round is on the same column
-#This means play-in losers don't show up on this
+if "tourney_preds" not in st.session_state:
+    st.session_state.tourney_preds = tourney_results.copy()
+
+if "tourney_teams" not in st.session_state:
+    st.session_state.tourney_teams = tourney_teams.copy()
+
+#Modifying tourney_results df so every team's results for the same round are in the same column
 #This will be used as the ground-truth comparison
 #We're hoping to store simulations to compare to this
 tourney_results_26 = tourney_results.copy()
@@ -115,9 +119,6 @@ st.header(":basketball: NCAA Tournament Predictions :basketball:")
 #Button instructions
 st.write("Select your tournament")
 
-# Default value
-gender = None
-
 #Columns for each button
 col1, col2 = st.columns(2)
 
@@ -137,19 +138,19 @@ if gender is not None:
     st.write(f"**You have selected the {gender.lower()}'s tournament**")
     gender_code = gender[0].upper()
 
-    #Filter dataframes by gender (can only do with with tournament teams and results)
-    tourney_teams = tourney_teams[tourney_teams['Gender'] == gender_code]
-    tourney_results = tourney_results[tourney_results['Gender'] == gender_code]
+    #Filter dataframes by gender (can only do this with tournament teams and results)
+    st.session_state.tourney_teams = st.session_state.tourney_teams[st.session_state.tourney_teams['Gender'] == gender_code]
+    st.session_state.tourney_preds = st.session_state.tourney_preds[st.session_state.tourney_preds['Gender'] == gender_code]
 
     #Before tournament simulation, order the tourney_teams dataframe
-    tourney_teams['Region'] = pd.Categorical(tourney_teams['Region'], categories = region_order, ordered = True)
-    tourney_teams['Seed'] = pd.Categorical(tourney_teams['Seed'], categories = seed_bracket_order, ordered = True)
+    st.session_state.tourney_teams['Region'] = pd.Categorical(st.session_state.tourney_teams['Region'], categories = region_order, ordered = True)
+    st.session_state.tourney_teams['Seed'] = pd.Categorical(st.session_state.tourney_teams['Seed'], categories = seed_bracket_order, ordered = True)
 
-    tourney_teams = tourney_teams.sort_values(by = ['Region', 'Seed', 'TeamID']).reset_index(drop = True)
+    st.session_state.tourney_teams = st.session_state.tourney_teams.sort_values(by = ['Region', 'Seed', 'TeamID']).reset_index(drop = True)
 
     #Filtering for same seeds in any region to create play-in games
     seed_counts = (
-    tourney_teams
+    st.session_state.tourney_teams
     .groupby(['Region', 'Seed'])
     .size()
     .reset_index(name='Count')
@@ -158,7 +159,8 @@ if gender is not None:
     play_in_seeds = seed_counts[seed_counts['Count'] > 1]
     play_in_seeds = play_in_seeds.drop(columns = ['Count'])
 
-    play_in_teams = pd.merge(tourney_teams, play_in_seeds, on = ['Region', 'Seed'], how = 'right')
+    #Right merge with tourney teams so that we have all the columns for the play-in teams
+    play_in_teams = pd.merge(st.session_state.tourney_teams, play_in_seeds, on = ['Region', 'Seed'], how = 'right')
     play_in_list = play_in_teams['TeamName'].to_list()
 
     #Now we start working on that tourney_results_26 df
@@ -180,9 +182,8 @@ if gender is not None:
         'Opp6': 'Round_6'
     })
 
-
     #Now let's fill in the Play-in value for the play-in teams
-    #First we'll just fill in Round_1 value for everybody, but if team wasn't in play-in, it gets changed to 'Bye'
+    #First we'll just use Round_1 value for everybody, but if team wasn't in play-in, it gets changed to 'Bye'
     tourney_results_26['Play-in'] = tourney_results_26['Round_1']
 
     tourney_results_26.loc[
@@ -193,6 +194,7 @@ if gender is not None:
     #Now since no play-in teams make it past Round 4, we shift column values to the left for them
     cols = ['Round_1', 'Round_2', 'Round_3', 'Round_4', 'Round_5']
 
+    #This gives us just play-in teams
     mask = tourney_results_26['Round_1'] == tourney_results_26['Play-in']
 
     tourney_results_26.loc[mask, cols] = (
@@ -202,64 +204,37 @@ if gender is not None:
     #Filling resulting None values in Round_5 with 'Out'
     tourney_results_26['Round_5'] = tourney_results_26['Round_5'].fillna('Out')
 
-    st.write("""
-    There's a ground-truth dataframe with all 2026 results. We needed to modify it so that
-    every round is represented in the same column for every team. This required the insertion
-    of a 'Play-in' column where the value is 'Bye' for every team not in the play-in and the opponent
-    for every team that is. Again the way this works is each team's opponent for every round is indicated.
-    If they win that round another opponent appears in the next round. If they lose that round, the next column is 'Out.'
-    The 'Champ' column value is 'Out' for every team except the champion
-    We want to store results of each simulation and compare to this.
-    This is the first 20 rows.
-
-    """
-    )
-    st.write(tourney_results_26.head(20))
-
     #Starting tourney prediction df with first column, then emptying out the rest
-    tourney_preds = tourney_results_26.copy()
-    tourney_preds[['Play-in', 'Round_1', 'Round_2', 'Round_3', 'Round_4', 'Round_5', 'Round_6', 'Champ']] = np.nan
+    #This df will have the same structure as the ground-truth df, but will indicate predictions
+    # tourney_preds = tourney_results_26.copy()
+    st.session_state.tourney_preds[['Play-in', 'Round_1', 'Round_2', 'Round_3', 'Round_4', 'Round_5', 'Round_6', 'Champ']] = np.nan
 
-    st.write("Tournament information dataframe for play_in teams")
-    st.write(play_in_teams)
+    if st.button('Predict play-in games'):
+        matchup_rows = get_matchup_rows(play_in_teams, subs)
+        winners, losers = simulate_games(matchup_rows)
+        st.write("**Play-in game results**")
+        st.write("")
 
-    matchup_rows = get_matchup_rows(play_in_teams, subs)
+        # Printing game results and updating tourney preds df
+        # Since we don't know the winners' next opponents, we're just filling in opponent names
+        for i in range(len(winners)):
+            st.write(f"{team_dict[winners[i]]} def. {team_dict[losers[i]]}")
+            st.session_state.tourney_preds.loc[st.session_state.tourney_preds['TeamName'] == winners[i], 'Play-in'] = losers[i]
+            st.session_state.tourney_preds.loc[st.session_state.tourney_preds['TeamName'] == losers[i], 'Play-in'] = winners[i]
+            
+        #Filtering losers out of tourney_teams dataframe
+        st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
 
-    st.write("""
-        Dataframe for all tournament teams. If you scroll down to the South region, you'll see two No. 16 seeds, Lehigh and Prairie View.
-        If you're looking at the women you'd see Samford and Southern Univ both as 16 seeds in the Sacramento 4 region.
-        """)
-    st.write(tourney_teams)
+    st.write(st.session_state.tourney_preds)
+    st.write(len(st.session_state.tourney_teams))
 
-    st.write("We look up the submission file dataframe to get matchup IDs and probabilities for play-ins.")
-    st.write(matchup_rows)
+    # st.write("")
+    # st.write("""
+    # Tournament teams after elimination of play-in losers. It should only be 64 teams now with no repeated seeds in any region.
+    # """)
+    # st.write(tourney_teams)
 
-    winners, losers = simulate_games(matchup_rows)
-
-    st.write("**Explicitly announcing game results**")
-    st.write("")
-
-    # Printing game results and updating tourney preds df
-    for i in range(len(winners)):
-        st.write(f"{team_dict[winners[i]]} def. {team_dict[losers[i]]}")
-        # tourney_preds.loc['TeamName' == winners[i], 'Opp1'] = losers[i]
-        # tourney_preds.loc['TeamName' == losers[i], 'Opp1'] = winners[i]
-        # tourney_preds.loc['TeamName' == losers[i], 'Opp2'] = "Out"
-
-    tourney_teams = tourney_teams[~tourney_teams['TeamID'].isin(losers)]
-
-    # st.write("Losers")
-    # st.write(losers)
-
-    # play_in_losers = play_in_teams[play_in_teams['TeamID'].isin(winners)]
-
-    st.write("")
-    st.write("""
-    Tournament teams after elimination of play-in losers. It should only be 64 teams now with no repeated seeds in any region.
-    """)
-    st.write(tourney_teams)
-
-    matchup_rows = get_matchup_rows(tourney_teams, subs)
+    # matchup_rows = get_matchup_rows(tourney_teams, subs)
 
 
     # #We should probably start tournament simulation with the play-in games. 
