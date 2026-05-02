@@ -77,6 +77,46 @@ def simulate_games(preds, rng=rng):
     
     return winners, losers
 
+def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round_name):
+    
+    df = team_df.copy()
+    results = []
+
+    for winner, loser in zip(win_list, lose_list):
+
+        region = df.loc[df['TeamID'] == winner, 'Region'].values[0]
+        win_seed = df.loc[df['TeamID'] == winner, 'Seed'].values[0]
+        lose_seed = df.loc[df['TeamID'] == loser, 'Seed'].values[0]
+
+        results.append({
+            "region": region,
+            "winner": team_dict[winner],
+            "loser": team_dict[loser],
+            "win_seed": win_seed,
+            "lose_seed": lose_seed
+        })
+
+        sim_df = pred_df.copy()
+
+        sim_df.loc[sim_df['TeamName'] == team_dict[winner], round_name] = team_dict[loser]
+        sim_df.loc[sim_df['TeamName'] == team_dict[loser], round_name] = team_dict[winner]
+        sim_df.loc[sim_df['TeamName'] == team_dict[loser], round_map[round_name]] = 'Out'
+
+    if round_name == 'Play-in':
+        pred_df[round_name] = pred_df[round_name].fillna('Bye')
+
+    return sim_df, results
+        
+def display_results(results, round):
+    st.markdown(f"### {round} results")
+    st.write("")
+    for r in results:
+        st.write(
+            f"**{r['region']}**: "
+            f"{r['win_seed']} {r['winner']} def. "
+            f"{r['lose_seed']} {r['loser']}"
+        )
+
 #Setting wide layout so title can fit on one line
 st.set_page_config(layout="wide")
 
@@ -164,9 +204,6 @@ if gender is not None:
     play_in_teams = pd.merge(st.session_state.tourney_teams, play_in_seeds, on = ['Region', 'Seed'], how = 'right')
     play_in_list = play_in_teams['TeamName'].to_list()
 
-    st.write("Play-in teams")
-    st.write(play_in_teams)
-
     #Now we start working on that tourney_results_26 df
     # Filter by gender
     st.session_state.tourney_results_26 = st.session_state.tourney_results_26[st.session_state.tourney_results_26['Gender'] == gender_code]
@@ -217,30 +254,50 @@ if gender is not None:
     # st.session_state.tourney_preds = st.session_state.tourney_preds.drop(columns = []'Opp1', 'Opp2', 'Opp3', 'Opp4', 'Opp5', 'Opp6')
     st.session_state.tourney_preds = st.session_state.tourney_preds[['Gender', 'TeamName', 'Play-in', 'Round_1', 'Round_2', 'Round_3', 'Round_4', 'Round_5', 'Round_6', 'Champ']]
 
+    rounds = ['First Round', 'Second Round', 'Sweet Sixteen', 'Elite Eight', 'Final Four', 'National Championship']
+
+    round_map = {
+    'Play-in': 'Round_1',
+    'Round_1': 'Round_2',
+    'Round_2': 'Round_3',
+    'Round_3': 'Round_4',
+    'Round_4': 'Round_5',
+    'Round_5': 'Round_6'
+}
 
     if st.button('Predict play-in games'):
         matchup_rows = get_matchup_rows(play_in_teams, subs)
         winners, losers = simulate_games(matchup_rows)
-        st.markdown("### Play-in game results")
-        st.write("")
+        # st.markdown("### Play-in results")
+        # st.write("")
+        #Filtering losers out of tourney_teams dataframe
+        #I think we can do this before displaying preds
+        
+
+        st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, 'Play-in')
+        display_results(results, 'Play-in')
+        st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
 
         # Printing game results and updating tourney preds df
         # Since we don't know the winners' next opponents, we're just filling in opponent names
-        for i in range(len(winners)):
-            region = play_in_teams.loc[play_in_teams['TeamID'] == winners[i], 'Region'].values[0]
-            win_seed = play_in_teams.loc[play_in_teams['TeamID'] == winners[i], 'Seed'].values[0]
-            lose_seed = play_in_teams.loc[play_in_teams['TeamID'] == losers[i], 'Seed'].values[0]
-            st.write(f"**{region}**: {win_seed} {team_dict[winners[i]]} def. {lose_seed} {team_dict[losers[i]]}")
-            st.session_state.tourney_preds.loc[st.session_state.tourney_preds['TeamName'] == team_dict[winners[i]], 'Play-in'] = team_dict[losers[i]]
-            st.session_state.tourney_preds.loc[st.session_state.tourney_preds['TeamName'] == team_dict[losers[i]], 'Play-in'] = team_dict[winners[i]]
-            st.session_state.tourney_preds.loc[st.session_state.tourney_preds['TeamName'] == team_dict[losers[i]], 'Round_1'] = 'Out'
-            st.session_state.tourney_preds['Play-in'] = st.session_state.tourney_preds['Play-in'].fillna('Bye')
+        # for i in range(len(winners)):
+        #     region = play_in_teams.loc[play_in_teams['TeamID'] == winners[i], 'Region'].values[0]
+        #     win_seed = play_in_teams.loc[play_in_teams['TeamID'] == winners[i], 'Seed'].values[0]
+        #     lose_seed = play_in_teams.loc[play_in_teams['TeamID'] == losers[i], 'Seed'].values[0]
+        #     st.write(f"**{region}**: {win_seed} {team_dict[winners[i]]} def. {lose_seed} {team_dict[losers[i]]}")
+        #     st.session_state.tourney_preds.loc[st.session_state.tourney_preds['TeamName'] == team_dict[winners[i]], 'Play-in'] = team_dict[losers[i]]
+        #     st.session_state.tourney_preds.loc[st.session_state.tourney_preds['TeamName'] == team_dict[losers[i]], 'Play-in'] = team_dict[winners[i]]
+        #     st.session_state.tourney_preds.loc[st.session_state.tourney_preds['TeamName'] == team_dict[losers[i]], 'Round_1'] = 'Out'
+        #     st.session_state.tourney_preds['Play-in'] = st.session_state.tourney_preds['Play-in'].fillna('Bye')
             
-            #Filtering losers out of tourney_teams dataframe
-        st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
-
+    if st.button("Show All Predictions"):
         st.write(st.session_state.tourney_preds)
-    st.write(len(st.session_state.tourney_teams))
+
+    #After play-in, the rest of the rounds should be a loop
+    # for i in range(0, len_rounds):
+    #     if st.button(f"Predict {rounds[i]}"):
+
+    
 
     # st.write("")
     # st.write("""
