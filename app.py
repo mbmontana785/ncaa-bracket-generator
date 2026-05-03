@@ -67,8 +67,17 @@ def simulate_games(preds, rng=rng):
     losers = []
 
     for idx, row in preds.iterrows():
-        draw = rng.random()
-        if draw < row['Pred']:
+        draws = []
+        for i in range(3):
+            if rng is None:
+                rng = np.random.default_rng()
+            draw = rng.random()
+            if draw < row['Pred']:
+                draws.append(1)
+            else:
+                draws.append(0)
+
+        if sum(draws) < 2:
             winners.append(int(row['ID'][5:9]))
             losers.append(int(row['ID'][10:14]))
         else:
@@ -80,6 +89,7 @@ def simulate_games(preds, rng=rng):
 def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round_name):
     
     df = team_df.copy()
+    sim_df = pred_df.copy()
     results = []
 
     for winner, loser in zip(win_list, lose_list):
@@ -95,8 +105,6 @@ def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round
             "win_seed": win_seed,
             "lose_seed": lose_seed
         })
-
-        sim_df = pred_df.copy()
 
         sim_df.loc[sim_df['TeamName'] == team_dict[winner], round_name] = team_dict[loser]
         sim_df.loc[sim_df['TeamName'] == team_dict[loser], round_name] = team_dict[winner]
@@ -254,7 +262,7 @@ if gender is not None:
     # st.session_state.tourney_preds = st.session_state.tourney_preds.drop(columns = []'Opp1', 'Opp2', 'Opp3', 'Opp4', 'Opp5', 'Opp6')
     st.session_state.tourney_preds = st.session_state.tourney_preds[['Gender', 'TeamName', 'Play-in', 'Round_1', 'Round_2', 'Round_3', 'Round_4', 'Round_5', 'Round_6', 'Champ']]
 
-    rounds = ['First Round', 'Second Round', 'Sweet Sixteen', 'Elite Eight', 'Final Four', 'National Championship']
+    rounds = ['Play-in', 'Round_1', 'Round_2', 'Round_3', 'Round_4', 'Round_5', 'Round_6']
 
     round_map = {
     'Play-in': 'Round_1',
@@ -262,10 +270,21 @@ if gender is not None:
     'Round_2': 'Round_3',
     'Round_3': 'Round_4',
     'Round_4': 'Round_5',
-    'Round_5': 'Round_6'
+    'Round_5': 'Round_6',
+    'Round_6': 'Champ'
 }
 
-    if st.button('Predict play-in games'):
+    round_name_map = {
+    'Play-in': 'Play-in',
+    'Round_1': 'First Round',
+    'Round_2': 'Second Round',
+    'Round_3': 'Sweet Sixteen',
+    'Round_4': 'Elite Eight',
+    'Round_5': 'Final Four',
+    'Round_6': 'National Championship'
+}
+
+    if st.button('Predict Tournament'):
         matchup_rows = get_matchup_rows(play_in_teams, subs)
         winners, losers = simulate_games(matchup_rows)
         # st.markdown("### Play-in results")
@@ -277,6 +296,8 @@ if gender is not None:
         st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, 'Play-in')
         display_results(results, 'Play-in')
         st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
+
+        st.write(st.session_state.tourney_preds)
 
         # Printing game results and updating tourney preds df
         # Since we don't know the winners' next opponents, we're just filling in opponent names
@@ -290,8 +311,8 @@ if gender is not None:
         #     st.session_state.tourney_preds.loc[st.session_state.tourney_preds['TeamName'] == team_dict[losers[i]], 'Round_1'] = 'Out'
         #     st.session_state.tourney_preds['Play-in'] = st.session_state.tourney_preds['Play-in'].fillna('Bye')
             
-    if st.button("Show All Predictions"):
-        st.write(st.session_state.tourney_preds)
+    # if st.button("Show All Predictions"):
+    #     st.write(st.session_state.tourney_preds)
 
     #After play-in, the rest of the rounds should be a loop
     # for i in range(0, len_rounds):
