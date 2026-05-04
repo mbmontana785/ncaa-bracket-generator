@@ -91,15 +91,24 @@ def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round
 
     return sim_df, results
         
-def display_results(results, round):
-    st.markdown(f"### {round} results")
-    st.write("")
-    for r in results:
-        st.write(
-            f"**{r['region']}**: "
-            f"{r['win_seed']} {r['winner']} def. "
-            f"{r['lose_seed']} {r['loser']}"
-        )
+def display_results(results, round, region = None):
+    if region is not None:
+        st.markdown(f"### {round} ({region})")
+        for r in results:
+            st.write(
+                f"**{r['region']}**: "
+                f"{r['win_seed']} {r['winner']} def. "
+                f"{r['lose_seed']} {r['loser']}"
+            )
+    else:
+        st.markdown(f"### {round} results")
+        st.write("")
+        for r in results:
+            st.write(
+                f"**{r['region']}**: "
+                f"{r['win_seed']} {r['winner']} def. "
+                f"{r['lose_seed']} {r['loser']}"
+            )
 
 #Setting wide layout so title can fit on one line
 st.set_page_config(layout="wide")
