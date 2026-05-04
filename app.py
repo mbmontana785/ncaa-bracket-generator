@@ -92,14 +92,24 @@ def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round
     return sim_df, results
         
 def display_results(results, round):
-    st.markdown(f"### {round} results")
-    st.write("")
-    for r in results:
-        st.write(
-            f"**{r['region']}**: "
-            f"{r['win_seed']} {r['winner']} def. "
-            f"{r['lose_seed']} {r['loser']}"
-        )
+    if round != 'Play-in':
+        region = results[0]['region']
+        st.markdown(f"### {round} ({region})")
+        st.write("")
+        for r in results:
+            st.write(
+                f"{r['win_seed']} {r['winner']} def. "
+                f"{r['lose_seed']} {r['loser']}"
+            )
+    else:
+        st.markdown(f"### {round} results")
+        st.write("")
+        for r in results:
+            st.write(
+                f"**{r['region']}**: "
+                f"{r['win_seed']} {r['winner']} def. "
+                f"{r['lose_seed']} {r['loser']}"
+            )
 
 #Setting wide layout so title can fit on one line
 st.set_page_config(layout="wide")
@@ -278,7 +288,7 @@ if gender is not None:
 
         #Next we should separate tourney teams into four regions
 
-        for round_name in ['First Round', 'Second Round', 'Sweet Sixteen', 'Elite Eight']:
+        for round_name, round_num in [('First Round', 'Round_1'), ('Second Round', 'Round_2'), ('Sweet Sixteen', 'Round_3'), ('Elite Eight', 'Round_4')]:
             region_names = list(st.session_state.tourney_teams['Region'].unique())
             #Four columns?
             col1, col2, col3, col4 = st.columns(4)
@@ -288,9 +298,17 @@ if gender is not None:
                     temp_df = st.session_state.tourney_teams.loc[st.session_state.tourney_teams['Region'] == region_names[i]]
                     matchup_rows = get_matchup_rows(temp_df, subs)
                     winners, losers = simulate_games(matchup_rows)
-                    st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, 'Play-in')
+                    st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, round_num)
                     display_results(results, round_name)
                     st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
+        
+        st.write("Tournament prediction grid")
+        st.write("Not every team's row is filling up")
+        st.write("Need to figure that out")
+        st.write(st.session_state.tourney_preds)
+        st.write("")
+        st.write("Final Four teams")
+        st.write(st.session_state.tourney_teams)
 
 
         # Printing game results and updating tourney preds df
