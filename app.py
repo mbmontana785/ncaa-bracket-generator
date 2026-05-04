@@ -34,7 +34,8 @@ def get_matchup_rows(df_teams, df_preds):
     for i in range(0, len(df_teams), 2):
         team1 = str(df_teams.iloc[i]['TeamID'])
         team2 = str(df_teams.iloc[i + 1]['TeamID'])
-        matchup_ids.append(f"{season}_{team1}_{team2}")
+        low, high = sorted([team1, team2])
+        matchup_ids.append(f"{season}_{low}_{high}")
 
     df_preds = df_preds[df_preds['ID'].isin(matchup_ids)]
 
@@ -42,48 +43,23 @@ def get_matchup_rows(df_teams, df_preds):
 
 #Game simulation function
 
-def simulate_games(preds, rng=rng):
-    """
-
-    Parameters
-    ----------
-    preds : df
-        dataframe containing matchup_ids and probabilities.
-
-    rng : numpy.random.Generator or None, default None
-        Random number generator. If None, a fresh generator is created.
-
-    Returns
-    -------
-    str
-        list of winning team IDs
-        list of losing team IDs
-    """
-
+def simulate_games(preds, rng=None):
     if rng is None:
         rng = np.random.default_rng()
-    
+
     winners = []
     losers = []
 
-    for idx, row in preds.iterrows():
-        draws = []
-        for i in range(3):
-            if rng is None:
-                rng = np.random.default_rng()
-            draw = rng.random()
-            if draw < row['Pred']:
-                draws.append(1)
-            else:
-                draws.append(0)
+    for _, row in preds.iterrows():
+        wins = sum(rng.random() < row['Pred'] for _ in range(3))
 
-        if sum(draws) < 2:
+        if wins >= 2:
             winners.append(int(row['ID'][5:9]))
             losers.append(int(row['ID'][10:14]))
         else:
             winners.append(int(row['ID'][10:14]))
-            losers.append(int(row['ID'][5:9]))  
-    
+            losers.append(int(row['ID'][5:9]))
+
     return winners, losers
 
 def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round_name):
@@ -297,7 +273,25 @@ if gender is not None:
         display_results(results, 'Play-in')
         st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
 
-        st.write(st.session_state.tourney_preds)
+        # st.write(st.session_state.tourney_preds)
+        # st.write(st.session_state.tourney_teams)
+
+        #Next we should separate tourney teams into four regions
+
+        for round_name in ['First Round', 'Second Round', 'Sweet Sixteen', 'Elite Eight']:
+            region_names = list(st.session_state.tourney_teams['Region'].unique())
+            #Four columns?
+            col1, col2, col3, col4 = st.columns(4)
+            col_list = [col1, col2, col3, col4]
+            for i in range(4):
+                with col_list[i]:
+                    temp_df = st.session_state.tourney_teams.loc[st.session_state.tourney_teams['Region'] == region_names[i]]
+                    matchup_rows = get_matchup_rows(temp_df, subs)
+                    winners, losers = simulate_games(matchup_rows)
+                    st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, 'Play-in')
+                    display_results(results, round_name)
+                    st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
+
 
         # Printing game results and updating tourney preds df
         # Since we don't know the winners' next opponents, we're just filling in opponent names
