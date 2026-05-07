@@ -87,12 +87,12 @@ def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round
         sim_df.loc[sim_df['TeamName'] == team_dict[loser], round_map[round_name]] = 'Out'
 
     if round_name == 'Play-in':
-        pred_df[round_name] = pred_df[round_name].fillna('Bye')
+        sim_df[round_name] = sim_df[round_name].fillna('Bye')
 
     return sim_df, results
         
 def display_results(results, round):
-    if round != 'Play-in':
+    if round not in ['Play-in', 'Final Four', 'National Championship']:
         region = results[0]['region']
         st.markdown(f"### {round} ({region})")
         st.write("")
@@ -119,12 +119,24 @@ subs = pd.read_csv('data/Submission_5.csv')
 tourney_teams = pd.read_csv('data/tournament26.csv')
 tourney_results = pd.read_csv('data/2026_NCAA_Results.csv')
 
+#Tourney results came in missing two teams
+new_rows = [
+    {'Gender': 'M', 'TeamName': 'Queens NC', 'Opp1': 'Purdue', 'Opp2': 'Out', 'Opp3': 'Out', 'Opp4': 'Out', 'Opp5': 'Out', 'Opp6': 'Out', 'Champ': 'Out'},
+    {'Gender': 'M', 'TeamName': 'Furman', 'Opp1': 'Connecticut', 'Opp2': 'Out', 'Opp3': 'Out', 'Opp4': 'Out', 'Opp5': 'Out', 'Opp6': 'Out', 'Champ': 'Out'}
+]
+
+tourney_results = pd.concat([tourney_results, pd.DataFrame(new_rows)], ignore_index = True)
+
+tourney_results['TeamName'] = tourney_results['TeamName'].str.strip()
+
 #Here tourney_preds is initialized as a copy of tourney_results
 if "tourney_preds" not in st.session_state:
     st.session_state.tourney_preds = tourney_results.copy()
 
 if "tourney_teams" not in st.session_state:
     st.session_state.tourney_teams = tourney_teams.copy()
+
+
 
 #Modifying tourney_results df so every team's results for the same round are in the same column
 #This will be used as the ground-truth comparison
@@ -283,7 +295,6 @@ if gender is not None:
         display_results(results, 'Play-in')
         st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
 
-        # st.write(st.session_state.tourney_preds)
         # st.write(st.session_state.tourney_teams)
 
         #Next we should separate tourney teams into four regions
@@ -302,13 +313,13 @@ if gender is not None:
                     display_results(results, round_name)
                     st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
         
-        st.write("Tournament prediction grid")
-        st.write("Not every team's row is filling up")
-        st.write("Need to figure that out")
-        st.write(st.session_state.tourney_preds)
-        st.write("")
-        st.write("Final Four teams")
-        st.write(st.session_state.tourney_teams)
+        #Final Four loop
+        for round_name, round_num in [('Final Four', 'Round_5'), ('National Championship', 'Round_6')]:
+            matchup_rows = get_matchup_rows(st.session_state.tourney_teams, subs)
+            winners, losers = simulate_games(matchup_rows)
+            st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, round_num)
+            display_results(results, round_name)
+            st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
 
 
         # Printing game results and updating tourney preds df
