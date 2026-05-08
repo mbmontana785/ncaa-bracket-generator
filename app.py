@@ -131,8 +131,26 @@ def display_results(results, round):
 #Setting wide layout so title can fit on one line
 st.set_page_config(layout="wide")
 
+uploaded_file = st.file_uploader("Use the default probabilities or upload your Kaggle submission file here")
+if uploaded_file is not None:
+    subs = pd.read_csv(uploaded_file)
+    if (
+        subs['ID'].str.len().min() != 14 | 
+        subs['ID'].str.len().max() != 14 |
+        subs['Pred'].dtype == float):
+
+
+
+
+
+
 #Bringing in dataframes
 subs = pd.read_csv('data/Submission_5.csv')
+st.write(subs['ID'].str.len().min())
+st.write(subs['ID'].str.len().max())
+st.write(subs['Pred'].dtype ==)
+
+# st.write(subs[])
 tourney_teams = pd.read_csv('data/tournament26.csv')
 tourney_results = pd.read_csv('data/2026_NCAA_Results.csv')
 
