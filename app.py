@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+from pandas.api.types import is_numeric_dtype
 import streamlit as st
 
 rng = None #random seed generator for the game_simulation function
@@ -131,13 +132,8 @@ def display_results(results, round):
 #Setting wide layout so title can fit on one line
 st.set_page_config(layout="wide")
 
-uploaded_file = st.file_uploader("Use the default probabilities or upload your Kaggle submission file here")
-if uploaded_file is not None:
-    subs = pd.read_csv(uploaded_file)
-    if (
-        subs['ID'].str.len().min() != 14 | 
-        subs['ID'].str.len().max() != 14 |
-        subs['Pred'].dtype == float):
+
+
 
 
 
@@ -145,10 +141,10 @@ if uploaded_file is not None:
 
 
 #Bringing in dataframes
-subs = pd.read_csv('data/Submission_5.csv')
-st.write(subs['ID'].str.len().min())
-st.write(subs['ID'].str.len().max())
-st.write(subs['Pred'].dtype ==)
+
+# st.write(subs['ID'].str.len().min())
+# st.write(subs['ID'].str.len().max())
+# st.write(subs['Pred'].dtype ==)
 
 # st.write(subs[])
 tourney_teams = pd.read_csv('data/tournament26.csv')
@@ -226,9 +222,79 @@ st.title("March Madness Bracket Generator")
 
 #Header
 st.header(":basketball: NCAA Tournament Predictions :basketball:")
+st.write("")
+st.write("Upload your own Kaggle probabilities or use the built-in probabilities")
+st.write("")
+
+if "subs" not in st.session_state:
+    st.session_state.subs = pd.read_csv('data/Submission_5.csv')
+
+
+# Button toggles uploader visibility
+if "show_uploader" not in st.session_state:
+    st.session_state.show_uploader = False
+
+if st.button("Upload Probabilities"):
+    st.session_state.show_uploader = True
+
+# Show uploader only after button click
+if st.session_state.show_uploader:
+
+    uploaded_file = st.file_uploader(
+        label="Import your file",
+        type="csv"
+    )
+
+    if uploaded_file is not None:
+
+        subs = pd.read_csv(uploaded_file)
+
+        errors = []
+
+        expected_cols = ['ID', 'Pred']
+
+        if subs.columns.to_list() != expected_cols:
+            errors.append("Columns must be ['ID', 'Pred']")
+
+        else:
+
+            if subs['ID'].astype(str).str.len().min() != 14:
+                errors.append("Some IDs are shorter than 14 characters")
+
+            if subs['ID'].astype(str).str.len().max() != 14:
+                errors.append("Some IDs are longer than 14 characters")
+
+            if not is_numeric_dtype(subs['Pred']):
+                errors.append("Pred column must be numeric")
+
+            else:
+
+                if subs['Pred'].max() > 1:
+                    errors.append("Pred values cannot exceed 1")
+
+                if subs['Pred'].min() < 0:
+                    errors.append("Pred values cannot be below 0")
+
+            if len(subs) != 132133:
+                errors.append("Incorrect number of rows")
+
+        if errors:
+
+            st.error("Invalid file. Using default file.")
+
+            for error in errors:
+                st.write(f"- {error}")
+
+        else:
+
+            st.session_state.subs = subs
+            st.success("File uploaded successfully")
+   
 
 #Button instructions
+st.write("")
 st.write("Select your tournament")
+st.write("")
 
 #Columns for each button
 col1, col2 = st.columns(2)
@@ -347,7 +413,7 @@ if gender is not None:
     #Tournament predictions
     #First we predict play-in, then the first round through Elite Eight, then Final Four and National Championship
     if st.button('Predict Tournament'):
-        matchup_rows = get_matchup_rows(play_in_teams, subs)
+        matchup_rows = get_matchup_rows(play_in_teams, st.session_state.subs)
         winners, losers = simulate_games(matchup_rows)
         # st.markdown("### Play-in results")
         # st.write("")
@@ -371,7 +437,7 @@ if gender is not None:
             for i in range(4):
                 with col_list[i]:
                     temp_df = st.session_state.tourney_teams.loc[st.session_state.tourney_teams['Region'] == region_names[i]]
-                    matchup_rows = get_matchup_rows(temp_df, subs)
+                    matchup_rows = get_matchup_rows(temp_df, st.session_state.subs)
                     winners, losers = simulate_games(matchup_rows)
                     st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, round_num)
                     display_results(results, round_name)
@@ -379,7 +445,7 @@ if gender is not None:
         
         #Final Four loop
         for round_name, round_num in [('Final Four', 'Round_5'), ('National Championship', 'Round_6')]:
-            matchup_rows = get_matchup_rows(st.session_state.tourney_teams, subs)
+            matchup_rows = get_matchup_rows(st.session_state.tourney_teams, st.session_state.subs)
             winners, losers = simulate_games(matchup_rows)
             st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, round_num)
             display_results(results, round_name)
