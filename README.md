@@ -21,3 +21,7 @@ In the Kaggle Machine Learning Mania competition, competitors generate probabili
 * Going by the model-generated probabilities in my Kaggle submission file, most of the higher-seeded teams were predicted to win not only in the first round but throughout the tournament. A couple of 9s were predicted to beat 8s and a 5 beat a 4 in a later round, but other than that all my predictions were "chalk," meaning the higher seed was predicted to win. **However, it never works out that way in the NCAA Tournament.** 
 
 * To simulate the inherent randomness of the NCAA Tournament while still respecting probabilities that stronger teams will win, we'll use the numpy random function, run three Bernoulli trials for each game and take the best-of-three as the outcome.
+
+<img width="1535" height="843" alt="Screenshot 2026-05-10 151156" src="https://github.com/user-attachments/assets/cb9192c5-6e80-4b13-bdcc-581b4d435d69" />
+
+<img width="1525" height="547" alt="Screenshot 2026-05-10 151220" src="https://github.com/user-attachments/assets/1cf5984b-fd9b-4779-804a-f4bdd93d7fd4" />
