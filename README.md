@@ -30,7 +30,9 @@ In the Kaggle Machine Learning Mania competition, competitors generate probabili
 
 ### Future Work
 
-* This is obvious, but as soon as Selection Sunday 2027 is finished, a new 
+* This is obvious, but as soon as Selection Sunday 2027 is finished, the tournament26.csv file in the data folder will have to be replaced with a similar one for the 2027 tournaments.
+
+* Add functionality that enables users to store their predictions each time so that they can get a scoring distribution (using something like ESPN bracket contest scoring) and see how well their Kaggle probabilities translate to predicting the tournaments.
 
 <img width="1535" height="843" alt="Screenshot 2026-05-10 151156" src="https://github.com/user-attachments/assets/cb9192c5-6e80-4b13-bdcc-581b4d435d69" />
 
