@@ -8,7 +8,7 @@ In the Kaggle Machine Learning Mania competition, competitors generate probabili
 
 ## How the NCAA Tournaments work
 
-* The NCAA Tournament, also called March Madness, is a 64-team college basketball tournament (technically 68 teams, but more on that later). There is a men's tournament and a women's tournament.
+* The NCAA Tournament, also called March Madness, is a 64-team college basketball tournament (technically 68 teams, and beginning in 2027 it will be 76 teams). There is a men's tournament and a women's tournament.
 
 * The 64 teams are divided into four regions. It isn't necessarily the regions where the schools are located, but the region where the tournament games are being played.
 
@@ -20,7 +20,13 @@ In the Kaggle Machine Learning Mania competition, competitors generate probabili
 
 * Going by the model-generated probabilities in my Kaggle submission file, most of the higher-seeded teams were predicted to win not only in the first round but throughout the tournament. A couple of 9s were predicted to beat 8s and a 5 beat a 4 in a later round, but other than that all my predictions were "chalk," meaning the higher seed was predicted to win. **However, it never works out that way in the NCAA Tournament.** 
 
-* To simulate the inherent randomness of the NCAA Tournament while still respecting probabilities that stronger teams will win, we'll use the numpy random function, run three Bernoulli trials for each game and take the best-of-three as the outcome.
+* To simulate the inherent randomness of the NCAA Tournament while still respecting probabilities that stronger teams will win, we use the numpy random function, run three Bernoulli trials for each game and take the best-of-three as the outcome.
+
+* As shown above, users have the option of uploading their own Kaggle submissions, but they must be in the same format mandated by the Kaggle competition. If a user doesn't have a submission file, the default probabilities (mine) are used.
+
+* Choose men's or women's tournament. Press the Predict Tournament button and the predictions are generated, starting with the Play-in games all the way through the national championship game. Rounds are regions are indicated throughout.
+
+* Obviously this is after the fact. These are "predictions" for the 2026 tournaments, which have already happened. **Next year, we hope to be able to do this live for the 2027 Tournament** so that users can take the predictions and fill out their brackets. 
 
 <img width="1535" height="843" alt="Screenshot 2026-05-10 151156" src="https://github.com/user-attachments/assets/cb9192c5-6e80-4b13-bdcc-581b4d435d69" />
 
