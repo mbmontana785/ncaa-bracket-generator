@@ -26,7 +26,11 @@ In the Kaggle Machine Learning Mania competition, competitors generate probabili
 
 * Choose men's or women's tournament. Press the Predict Tournament button and the predictions are generated, starting with the Play-in games all the way through the national championship game. Rounds are regions are indicated throughout.
 
-* Obviously this is after the fact. These are "predictions" for the 2026 tournaments, which have already happened. **Next year, we hope to be able to do this live for the 2027 Tournament** so that users can take the predictions and fill out their brackets. 
+* Obviously this is after the fact. These are "predictions" for the 2026 tournaments, which have already happened. **Next year, we hope to be able to do this live for the 2027 Tournament** so that users can take the predictions and fill out their brackets.
+
+### Future Work
+
+* This is obvious, but as soon as Selection Sunday 2027 is finished, a new 
 
 <img width="1535" height="843" alt="Screenshot 2026-05-10 151156" src="https://github.com/user-attachments/assets/cb9192c5-6e80-4b13-bdcc-581b4d435d69" />
 
