@@ -4,6 +4,8 @@ A Streamlit app for generating NCAA tournament brackets from Kaggle March Madnes
 
 In the Kaggle Machine Learning Mania competition, competitors generate probabilities for every possible NCAA men's and women's tournament matchup. When it comes to playing NCAA Tournament brackets, however, these probabilities don't work very well.
 
+<img width="1062" height="655" alt="Screenshot 2026-05-10 151019" src="https://github.com/user-attachments/assets/4e014512-f77a-4117-a2f2-e652cd5acb42" />
+
 ## How the NCAA Tournaments work
 
 * The NCAA Tournament, also called March Madness, is a 64-team college basketball tournament (technically 68 teams, but more on that later). There is a men's tournament and a women's tournament.
