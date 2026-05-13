@@ -5,18 +5,21 @@ import streamlit as st
 
 rng = None #random seed generator for the game_simulation function
 
-#Region order
+### Region order ###
+
 #The Final Four will be the winners of the first and second regions in one game and the third and fourth in the other
-#This is the men's regions followed by the women's regions
+#This is the men's regions followed by the women's regions (nomenclature is a little different for women)
 
 region_order = ['East', 'South', 'Midwest', 'West', 'Fort Worth 1', 'Sacramento 4', 'Sacramento 2', 'Fort Worth 3']
+
+### Seed order ###
 
 #The order that the seeds are arranged in a bracket
 #The idea is for winners to remain on consecutive rows in later rounds
 
 seed_bracket_order = [1, 16, 8, 9, 5, 12, 4, 13, 6, 11, 3, 14, 7, 10, 2, 15]
 
-# Functions
+### Functions ###
 def get_matchup_rows(df_teams, df_preds):
     """
     Build matchup ID strings like '2026_1275_1374' from pairs of rows.
@@ -45,6 +48,7 @@ def get_matchup_rows(df_teams, df_preds):
 
 #Game simulation function
 def simulate_games(preds, rng=None):
+    #This creates a random number generator object
     if rng is None:
         rng = np.random.default_rng()
 
@@ -53,8 +57,11 @@ def simulate_games(preds, rng=None):
 
     #Run three trials. Winner is best of three
     for _, row in preds.iterrows():
+        # rng.random() produces a float between 0 and 1. If it's less than Pred, Team 1 wins. Otherwise, Team 2 wins
+        # This line runs the three trials with a different rng.random() each time
         wins = sum(rng.random() < row['Pred'] for _ in range(3))
 
+        # If the sum of wins is 2 or more, Team 1 is the winner. Otherwise, Team 2 is the winner
         if wins >= 2:
             winners.append(int(row['ID'][5:9]))
             losers.append(int(row['ID'][10:14]))
@@ -64,6 +71,11 @@ def simulate_games(preds, rng=None):
 
     return winners, losers
 
+# This function actually needs to be updated. 
+# The prediction dataframe that it takes is NOT the submission dataframe.
+# We were going to have a dataframe indicating predictions so that we could store predictions
+# For now, we won't store predictions. If we activate this for 2027 we will try to come up with a storage mechanism.
+### In terms of the app's current functionality, this function creates result strings that are fed into the next function
 def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round_name):
     """
     Workhorse function that takes lists of winners and losers, 
@@ -100,6 +112,7 @@ def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round
 
     return sim_df, results
         
+# This function prints out the predictions
 def display_results(results, round):
     if round not in ['Play-in', 'Final Four', 'National Championship']:
         region = results[0]['region']
@@ -450,6 +463,24 @@ if gender is not None:
             st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, round_num)
             display_results(results, round_name)
             st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
+
+
+    
+#Creating an alternate submission file
+# rng = np.random.default_rng(42)
+
+# strength = st.session_state.subs['Pred'] * (1 - st.session_state.subs['Pred'])
+
+# noise = rng.normal(0, 0.15 * strength)
+
+# alt_probs = np.clip(st.session_state.subs['Pred'] + noise, 0.01, 0.99)
+
+# alt_subs = st.session_state.subs.copy()
+# alt_subs['Pred'] = alt_probs
+
+# alt_subs.to_csv("data/Alternate_Submission.csv", index=False)
+
+# st.write("Alternate submission file created.")
 
         #Setting value for national champ
         # nat_champ = st.session_state.tourney_teams.reset_index(drop = True).loc[0, 'TeamName']
