@@ -5,18 +5,21 @@ import streamlit as st
 
 rng = None #random seed generator for the game_simulation function
 
-#Region order
+### Region order ###
+
 #The Final Four will be the winners of the first and second regions in one game and the third and fourth in the other
-#This is the men's regions followed by the women's regions
+#This is the men's regions followed by the women's regions (nomenclature is a little different for women)
 
 region_order = ['East', 'South', 'Midwest', 'West', 'Fort Worth 1', 'Sacramento 4', 'Sacramento 2', 'Fort Worth 3']
+
+### Seed order ###
 
 #The order that the seeds are arranged in a bracket
 #The idea is for winners to remain on consecutive rows in later rounds
 
 seed_bracket_order = [1, 16, 8, 9, 5, 12, 4, 13, 6, 11, 3, 14, 7, 10, 2, 15]
 
-# Functions
+### Functions ###
 def get_matchup_rows(df_teams, df_preds):
     """
     Build matchup ID strings like '2026_1275_1374' from pairs of rows.
@@ -45,6 +48,7 @@ def get_matchup_rows(df_teams, df_preds):
 
 #Game simulation function
 def simulate_games(preds, rng=None):
+    #This creates a random number generator object
     if rng is None:
         rng = np.random.default_rng()
 
@@ -53,8 +57,11 @@ def simulate_games(preds, rng=None):
 
     #Run three trials. Winner is best of three
     for _, row in preds.iterrows():
+        # rng.random() produces a float between 0 and 1. If it's less than Pred, Team 1 wins. Otherwise, Team 2 wins
+        # This line runs the three trials with a different rng.random() each time
         wins = sum(rng.random() < row['Pred'] for _ in range(3))
 
+        # If the sum of wins is 2 or more, Team 1 is the winner. Otherwise, Team 2 is the winner
         if wins >= 2:
             winners.append(int(row['ID'][5:9]))
             losers.append(int(row['ID'][10:14]))
@@ -64,6 +71,8 @@ def simulate_games(preds, rng=None):
 
     return winners, losers
 
+# This function actually does more than we need it to do right now.
+# For now, we just need to know that it basically creates the dictionary that we use to display game predictions
 def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round_name):
     """
     Workhorse function that takes lists of winners and losers, 
@@ -100,6 +109,8 @@ def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round
 
     return sim_df, results
         
+# This function prints out the predictions
+# It takes the results dict and the name of the round
 def display_results(results, round):
     if round not in ['Play-in', 'Final Four', 'National Championship']:
         region = results[0]['region']
@@ -132,25 +143,15 @@ def display_results(results, round):
 #Setting wide layout so title can fit on one line
 st.set_page_config(layout="wide")
 
-
-
-
-
-
-
-
-
 #Bringing in dataframes
-
-# st.write(subs['ID'].str.len().min())
-# st.write(subs['ID'].str.len().max())
-# st.write(subs['Pred'].dtype ==)
-
-# st.write(subs[])
+#This one has a row for each team that includes the year, the team ID, team name, gender, seed and region
 tourney_teams = pd.read_csv('data/tournament26.csv')
+#We might not end up needing this one
 tourney_results = pd.read_csv('data/2026_NCAA_Results.csv')
 
 #Tourney results came in missing two teams
+#One-off code to fill in the missing rows
+#Even though as we just said we might not end up using this ground-truth results df
 furman_row = {
     'Gender': 'M',
     'TeamName': 'Furman',
@@ -189,6 +190,9 @@ tourney_results = pd.concat([
     tourney_results.iloc[67:]
 ], ignore_index=True)
 
+########## SESSION STATE ##########
+# It's good practice to store important variables in session_state because when a button is pushed, the values of all variables reset
+
 #Here tourney_preds is initialized as a copy of tourney_results
 if "tourney_preds" not in st.session_state:
     st.session_state.tourney_preds = tourney_results.copy()
@@ -197,6 +201,7 @@ if "tourney_preds" not in st.session_state:
 if "tourney_teams" not in st.session_state:
     st.session_state.tourney_teams = tourney_teams.copy()
 
+### This block probably can be ignored
 #Modifying tourney_results df so every team's results for the same round are in the same column
 #This will be used as the ground-truth comparison
 #We're hoping to store simulations to compare to this
@@ -204,11 +209,11 @@ if "tourney_results_26" not in st.session_state:
     st.session_state.tourney_results_26 = tourney_results.copy()
 
 #Creating dict of Team IDs and Team Names.
+#This will come in handy
+#Session state probably isn't needed here but this variable isn't part of the display.
 team_dict = dict(zip(tourney_teams['TeamID'], tourney_teams['TeamName']))
 
 
-############## Session state #####################
-#Highlighting this because it can make Streamlit very tricky
 #We are initializing a gender variable and storing it in session_state
 #Later in the app we select Men's or Women's Tournament. 
 #That creates a gender variable and that value has to persist later when we press other buttons (like for preditions)
@@ -222,9 +227,14 @@ st.title("March Madness Bracket Generator")
 
 #Header
 st.header(":basketball: NCAA Tournament Predictions :basketball:")
+#st.write displays a message to the user
 st.write("")
 st.write("Upload your own Kaggle probabilities or use the built-in probabilities")
 st.write("")
+
+#The submission file
+#This csv contains the string that indicates the matchup as well as the win probability of Team 1, the first team ID in the string
+#We read the csv so that we have a default submission file
 
 if "subs" not in st.session_state:
     st.session_state.subs = pd.read_csv('data/Submission_5.csv')
@@ -234,6 +244,7 @@ if "subs" not in st.session_state:
 if "show_uploader" not in st.session_state:
     st.session_state.show_uploader = False
 
+#Here, the user has the option to upload his or her own submission file by pressing an "Upload Probabilities" button
 if st.button("Upload Probabilities"):
     st.session_state.show_uploader = True
 
@@ -249,8 +260,12 @@ if st.session_state.show_uploader:
 
         subs = pd.read_csv(uploaded_file)
 
+        #Here we check that the uploaded submission file is valid
+        #Any problems get appended to this list
+        #The error strings should be self-explanatory
         errors = []
 
+        #It has to contain these two specific columns
         expected_cols = ['ID', 'Pred']
 
         if subs.columns.to_list() != expected_cols:
@@ -279,7 +294,7 @@ if st.session_state.show_uploader:
                 errors.append("Incorrect number of rows")
 
         if errors:
-
+            #Default submission file is used if anything is in the errors list
             st.error("Invalid file. Using default file.")
 
             for error in errors:
@@ -291,12 +306,12 @@ if st.session_state.show_uploader:
             st.success("File uploaded successfully")
    
 
-#Button instructions
+#Select men's or women's tournament
 st.write("")
 st.write("Select your tournament")
 st.write("")
 
-#Columns for each button
+#Columns for each button, so they're on the same latitude over two columns
 col1, col2 = st.columns(2)
 
 ########### This is where we store "Men" or "Women" in session_state
@@ -313,13 +328,14 @@ gender = st.session_state.gender
     
 if gender is not None:
     st.write(f"**You have selected the {gender.lower()}'s tournament**")
+    #Single-letter gender variable
     gender_code = gender[0].upper()
 
     #Filter dataframes by gender (can only do this with tournament teams and results)
     st.session_state.tourney_teams = st.session_state.tourney_teams[st.session_state.tourney_teams['Gender'] == gender_code]
     st.session_state.tourney_preds = st.session_state.tourney_preds[st.session_state.tourney_preds['Gender'] == gender_code]
 
-    #Before tournament simulation, order the tourney_teams dataframe
+    #Before tournament simulation, order the tourney_teams dataframe by region and seed so that opponents stay on consecutive rows as the tournament goes on
     st.session_state.tourney_teams['Region'] = pd.Categorical(st.session_state.tourney_teams['Region'], categories = region_order, ordered = True)
     st.session_state.tourney_teams['Seed'] = pd.Categorical(st.session_state.tourney_teams['Seed'], categories = seed_bracket_order, ordered = True)
 
@@ -332,6 +348,7 @@ if gender is not None:
     .size()
     .reset_index(name='Count')
 )
+    # We know that any teams that have the same seed in the same region are play-in opponents
     play_in_seeds = seed_counts[seed_counts['Count'] > 1]
     play_in_seeds = play_in_seeds.drop(columns = ['Count'])
 
@@ -340,6 +357,8 @@ if gender is not None:
     play_in_list = play_in_teams['TeamName'].to_list()
 
     #Now we start working on that tourney_results_26 df
+    #Once again, this probably can be bypassed as we'll probably drop this code later
+    ##### Pick up the comments again where it says TOURNAMENT PREDICTIONS
     # Filter by gender
     st.session_state.tourney_results_26 = st.session_state.tourney_results_26[st.session_state.tourney_results_26['Gender'] == gender_code]
 
@@ -410,23 +429,22 @@ if gender is not None:
     'Round_5': 'Final Four',
     'Round_6': 'National Championship'
 }
-    #Tournament predictions
-    #First we predict play-in, then the first round through Elite Eight, then Final Four and National Championship
+    ##### TOURNAMENT PREDICTIONS #####
+    # This is the main purpose of the app
+    #First we predict play-in, and that's displayed in one column since it was only four games in 2026
+    # Starting in 2027 we'll probably be displaying play-ins over 4 columns since it will be expanded to 12 games
+    # We run a for loop for the first round through Elite Eight, which are displayed over 4 columns because action is taking place in all four regions 
+    # Then we run another for loop for the Final Four and national championship game
     if st.button('Predict Tournament'):
         matchup_rows = get_matchup_rows(play_in_teams, st.session_state.subs)
         winners, losers = simulate_games(matchup_rows)
-        # st.markdown("### Play-in results")
-        # st.write("")
-        #Filtering losers out of tourney_teams dataframe
-        #I think we can do this before displaying preds
-        
 
+        #Feed winners and losers list to the function.
         st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, 'Play-in')
+        #Use results output from the function to display the results and indicate it's the play-in tournament
         display_results(results, 'Play-in')
+        #Filter the losing teams out of the tourney_teams dataframe
         st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
-
-        # st.write(st.session_state.tourney_teams)
-        #Next we should separate tourney teams into four regions
 
         #Displaying first round through Elite Eight in four columns
         for round_name, round_num in [('First Round', 'Round_1'), ('Second Round', 'Round_2'), ('Sweet Sixteen', 'Round_3'), ('Elite Eight', 'Round_4')]:
@@ -434,7 +452,9 @@ if gender is not None:
             #Four columns?
             col1, col2, col3, col4 = st.columns(4)
             col_list = [col1, col2, col3, col4]
+            # We use the list of region names to create a temp df that we use to run predictions in one region at a time
             for i in range(4):
+                #This loops through each of the four colums so that results for a different region are displayed in each column
                 with col_list[i]:
                     temp_df = st.session_state.tourney_teams.loc[st.session_state.tourney_teams['Region'] == region_names[i]]
                     matchup_rows = get_matchup_rows(temp_df, st.session_state.subs)
@@ -450,6 +470,24 @@ if gender is not None:
             st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, round_num)
             display_results(results, round_name)
             st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
+
+### The actionable part of the code ends here ###
+    
+# one-off code to create an alternate submission file
+# rng = np.random.default_rng(42)
+
+# strength = st.session_state.subs['Pred'] * (1 - st.session_state.subs['Pred'])
+
+# noise = rng.normal(0, 0.15 * strength)
+
+# alt_probs = np.clip(st.session_state.subs['Pred'] + noise, 0.01, 0.99)
+
+# alt_subs = st.session_state.subs.copy()
+# alt_subs['Pred'] = alt_probs
+
+# alt_subs.to_csv("data/Alternate_Submission.csv", index=False)
+
+# st.write("Alternate submission file created.")
 
         #Setting value for national champ
         # nat_champ = st.session_state.tourney_teams.reset_index(drop = True).loc[0, 'TeamName']
