@@ -24,7 +24,7 @@ In the Kaggle Machine Learning Mania competition, competitors generate probabili
 
 * As shown above, users have the option of uploading their own Kaggle submissions, but they must be in the same format mandated by the Kaggle competition. If a user doesn't have a submission file, the default probabilities (mine) are used.
 
-* Choose men's or women's tournament. Press the Predict Tournament button and the predictions are generated, starting with the Play-in games all the way through the national championship game. Rounds are regions are indicated throughout.
+* Choose men's or women's tournament. Press the Predict Tournament button and the predictions are generated, starting with the Play-in games all the way through the national championship game. Rounds and regions are indicated throughout (see below).
 
 * Obviously this is after the fact. These are "predictions" for the 2026 tournaments, which have already happened. **Next year, we hope to be able to do this live for the 2027 Tournament** so that users can take the predictions and fill out their brackets.
 
