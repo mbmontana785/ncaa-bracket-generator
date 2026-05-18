@@ -73,7 +73,7 @@ def simulate_games(preds, rng=None):
 
 # This function actually does more than we need it to do right now.
 # For now, we just need to know that it basically creates the dictionary that we use to display game predictions
-def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round_name):
+def update_tourney_preds(win_list, lose_list, team_df, team_dict, round_name):
     """
     Workhorse function that takes lists of winners and losers, 
     the dataframe of teams remaining in the tournament,
@@ -83,7 +83,6 @@ def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round
     """
     
     df = team_df.copy()
-    sim_df = pred_df.copy()
     results = []
 
     for winner, loser in zip(win_list, lose_list):
@@ -100,14 +99,7 @@ def update_tourney_preds(win_list, lose_list, team_df, pred_df, team_dict, round
             "lose_seed": lose_seed
         })
 
-        sim_df.loc[sim_df['TeamName'] == team_dict[winner], round_name] = team_dict[loser]
-        sim_df.loc[sim_df['TeamName'] == team_dict[loser], round_name] = team_dict[winner]
-        sim_df.loc[sim_df['TeamName'] == team_dict[loser], round_map[round_name]] = 'Out'
-
-    if round_name == 'Play-in':
-        sim_df[round_name] = sim_df[round_name].fillna('Bye')
-
-    return sim_df, results
+    return results
         
 # This function prints out the predictions
 # It takes the results dict and the name of the round
@@ -147,66 +139,14 @@ st.set_page_config(layout="wide")
 #This one has a row for each team that includes the year, the team ID, team name, gender, seed and region
 tourney_teams = pd.read_csv('data/tournament26.csv')
 #We might not end up needing this one
-tourney_results = pd.read_csv('data/2026_NCAA_Results.csv')
 
-#Tourney results came in missing two teams
-#One-off code to fill in the missing rows
-#Even though as we just said we might not end up using this ground-truth results df
-furman_row = {
-    'Gender': 'M',
-    'TeamName': 'Furman',
-    'Opp1': 'Connecticut',
-    'Opp2': 'Out',
-    'Opp3': 'Out',
-    'Opp4': 'Out',
-    'Opp5': 'Out',
-    'Opp6': 'Out',
-    'Champ': 'Out'
-}
-
-queens_row = {
-    'Gender': 'M',
-    'TeamName': 'Queens NC',
-    'Opp1': 'Purdue',
-    'Opp2': 'Out',
-    'Opp3': 'Out',
-    'Opp4': 'Out',
-    'Opp5': 'Out',
-    'Opp6': 'Out',
-    'Champ': 'Out'
-}
-
-# Insert Furman at index 15
-tourney_results = pd.concat([
-    tourney_results.iloc[:15],
-    pd.DataFrame([furman_row]),
-    tourney_results.iloc[15:]
-], ignore_index=True)
-
-# Insert Queens NC at index 67
-tourney_results = pd.concat([
-    tourney_results.iloc[:67],
-    pd.DataFrame([queens_row]),
-    tourney_results.iloc[67:]
-], ignore_index=True)
 
 ########## SESSION STATE ##########
 # It's good practice to store important variables in session_state because when a button is pushed, the values of all variables reset
 
-#Here tourney_preds is initialized as a copy of tourney_results
-if "tourney_preds" not in st.session_state:
-    st.session_state.tourney_preds = tourney_results.copy()
-
 #Dataframe of tournament teams that gets pared down as we advance through each round
 if "tourney_teams" not in st.session_state:
     st.session_state.tourney_teams = tourney_teams.copy()
-
-### This block probably can be ignored
-#Modifying tourney_results df so every team's results for the same round are in the same column
-#This will be used as the ground-truth comparison
-#We're hoping to store simulations to compare to this
-if "tourney_results_26" not in st.session_state:
-    st.session_state.tourney_results_26 = tourney_results.copy()
 
 #Creating dict of Team IDs and Team Names.
 #This will come in handy
@@ -333,7 +273,6 @@ if gender is not None:
 
     #Filter dataframes by gender (can only do this with tournament teams and results)
     st.session_state.tourney_teams = st.session_state.tourney_teams[st.session_state.tourney_teams['Gender'] == gender_code]
-    st.session_state.tourney_preds = st.session_state.tourney_preds[st.session_state.tourney_preds['Gender'] == gender_code]
 
     #Before tournament simulation, order the tourney_teams dataframe by region and seed so that opponents stay on consecutive rows as the tournament goes on
     st.session_state.tourney_teams['Region'] = pd.Categorical(st.session_state.tourney_teams['Region'], categories = region_order, ordered = True)
@@ -356,79 +295,7 @@ if gender is not None:
     play_in_teams = pd.merge(st.session_state.tourney_teams, play_in_seeds, on = ['Region', 'Seed'], how = 'right')
     play_in_list = play_in_teams['TeamName'].to_list()
 
-    #Now we start working on that tourney_results_26 df
-    #Once again, this probably can be bypassed as we'll probably drop this code later
-    ##### Pick up the comments again where it says TOURNAMENT PREDICTIONS
-    # Filter by gender
-    st.session_state.tourney_results_26 = st.session_state.tourney_results_26[st.session_state.tourney_results_26['Gender'] == gender_code]
-
-    # Insert Play-in column only if it doesn't exist
-    if 'Play-in' not in st.session_state.tourney_results_26.columns:
-        insert_at = st.session_state.tourney_results_26.columns.get_loc('Opp1')
-        st.session_state.tourney_results_26.insert(insert_at, 'Play-in', np.nan)
-
-    # Rename columns
-    st.session_state.tourney_results_26 = st.session_state.tourney_results_26.rename(columns={
-        'Opp1': 'Round_1',
-        'Opp2': 'Round_2',
-        'Opp3': 'Round_3',
-        'Opp4': 'Round_4',
-        'Opp5': 'Round_5',
-        'Opp6': 'Round_6'
-    })
-
-    #Now let's fill in the Play-in value for the play-in teams
-    #First we'll just use Round_1 value for everybody, but if team wasn't in play-in, it gets changed to 'Bye'
-    st.session_state.tourney_results_26['Play-in'] = st.session_state.tourney_results_26['Round_1']
-
-    st.session_state.tourney_results_26.loc[
-        ~st.session_state.tourney_results_26['TeamName'].isin(play_in_list),
-        'Play-in'
-    ] = 'Bye'
-
-    #Now since no play-in teams make it past Round 4, we shift column values to the left for them
-    cols = ['Round_1', 'Round_2', 'Round_3', 'Round_4', 'Round_5']
-
-    #This gives us just play-in teams
-    mask = st.session_state.tourney_results_26['Round_1'] == st.session_state.tourney_results_26['Play-in']
-
-    st.session_state.tourney_results_26.loc[mask, cols] = (
-        st.session_state.tourney_results_26.loc[mask, cols].shift(-1, axis=1)
-    )
-
-    #Filling resulting None values in Round_5 with 'Out'
-    st.session_state.tourney_results_26['Round_5'] = st.session_state.tourney_results_26['Round_5'].fillna('Out')
-
-    #Starting tourney prediction df with first column, then emptying out the rest
-    #This is a copy of tourney_results_26 that will be hollowed out and filled with predictionse
-    #This df will have the same structure as the ground-truth df, but will indicate predictions
-
-    # tourney_preds = tourney_results_26.copy()
-    st.session_state.tourney_preds[['Play-in', 'Round_1', 'Round_2', 'Round_3', 'Round_4', 'Round_5', 'Round_6', 'Champ']] = np.nan
-    # st.session_state.tourney_preds = st.session_state.tourney_preds.drop(columns = []'Opp1', 'Opp2', 'Opp3', 'Opp4', 'Opp5', 'Opp6')
-    st.session_state.tourney_preds = st.session_state.tourney_preds[['Gender', 'TeamName', 'Play-in', 'Round_1', 'Round_2', 'Round_3', 'Round_4', 'Round_5', 'Round_6', 'Champ']]
-
-    rounds = ['Play-in', 'Round_1', 'Round_2', 'Round_3', 'Round_4', 'Round_5', 'Round_6']
-
-    round_map = {
-    'Play-in': 'Round_1',
-    'Round_1': 'Round_2',
-    'Round_2': 'Round_3',
-    'Round_3': 'Round_4',
-    'Round_4': 'Round_5',
-    'Round_5': 'Round_6',
-    'Round_6': 'Champ'
-}
-
-    round_name_map = {
-    'Play-in': 'Play-in',
-    'Round_1': 'First Round',
-    'Round_2': 'Second Round',
-    'Round_3': 'Sweet Sixteen',
-    'Round_4': 'Elite Eight',
-    'Round_5': 'Final Four',
-    'Round_6': 'National Championship'
-}
+    
     ##### TOURNAMENT PREDICTIONS #####
     # This is the main purpose of the app
     #First we predict play-in, and that's displayed in one column since it was only four games in 2026
@@ -440,7 +307,7 @@ if gender is not None:
         winners, losers = simulate_games(matchup_rows)
 
         #Feed winners and losers list to the function.
-        st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, 'Play-in')
+        results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, team_dict, 'Play-in')
         #Use results output from the function to display the results and indicate it's the play-in tournament
         display_results(results, 'Play-in')
         #Filter the losing teams out of the tourney_teams dataframe
@@ -459,7 +326,7 @@ if gender is not None:
                     temp_df = st.session_state.tourney_teams.loc[st.session_state.tourney_teams['Region'] == region_names[i]]
                     matchup_rows = get_matchup_rows(temp_df, st.session_state.subs)
                     winners, losers = simulate_games(matchup_rows)
-                    st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, round_num)
+                    results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, team_dict, round_num)
                     display_results(results, round_name)
                     st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
         
@@ -467,7 +334,7 @@ if gender is not None:
         for round_name, round_num in [('Final Four', 'Round_5'), ('National Championship', 'Round_6')]:
             matchup_rows = get_matchup_rows(st.session_state.tourney_teams, st.session_state.subs)
             winners, losers = simulate_games(matchup_rows)
-            st.session_state.tourney_preds, results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, st.session_state.tourney_preds, team_dict, round_num)
+            results = update_tourney_preds(winners, losers, st.session_state.tourney_teams, team_dict, round_num)
             display_results(results, round_name)
             st.session_state.tourney_teams = st.session_state.tourney_teams[~st.session_state.tourney_teams['TeamID'].isin(losers)]
 
